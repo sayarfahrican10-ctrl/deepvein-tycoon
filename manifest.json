@@ -4,9 +4,9 @@
   "display": "standalone",
   "name": "Deepvein Tycoon",
   "orientation": "portrait",
-  "scope": "/",
+  "scope": "./",
   "short_name": "Deepvein",
-  "start_url": "/",
+  "start_url": "./",
   "theme_color": "#ffffff",
   "description": "Deepvein Tycoon - Maden Oyunu",
   "categories": [
