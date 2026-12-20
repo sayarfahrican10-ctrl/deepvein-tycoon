@@ -1,0 +1,21 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Deepvein Tycoon",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "Deepvein",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "description": "Deepvein Tycoon - Maden Oyunu",
+  "categories": [
+    "games"
+  ],
+  "lang": "tr",
+"icons": [
+  { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+  { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+]
+}

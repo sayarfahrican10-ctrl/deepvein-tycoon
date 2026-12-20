@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+<link rel="manifest" href="manifest.json"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deepvein Tycoon</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#f2dfb8;--card:#fff6de;--ink:#3a2715;--line:#5b3a1e;--acc:#f0a04b;--sil:#b9c9d8;--pr:#8a5bd2;--mut:#7d6648;--btn:#ffd36b;--sky:#a9dcf2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a2018;--card:#3a2d22;--ink:#f6e8cf;--line:#0f0a06;--acc:#e08a35;--sil:#9db2c6;--pr:#a67be8;--mut:#bba68a;--btn:#e5b44f;--sky:#33446a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a2018;--card:#3a2d22;--ink:#f6e8cf;--line:#0f0a06;--acc:#e08a35;--sil:#9db2c6;--pr:#a67be8;--mut:#bba68a;--btn:#e5b44f;--sky:#33446a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka","Baloo 2","Trebuchet MS",system-ui,sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;padding:12px 12px 40px}
+h1{margin:4px 0 10px;font-size:24px;text-align:center}
+h2{margin:0 0 8px;font-size:18px}
+.bar{display:flex;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin-bottom:10px}
+.chip{flex:1;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:4px 2px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 3px 0 var(--line)}
+.chip small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
+button{font:inherit;font-weight:700;color:#3a2715;background:var(--btn);border:3px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 var(--line);cursor:pointer;width:100%;margin-top:8px}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.pb{height:16px;border:3px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);margin:8px 0}
+.pb i{display:block;height:100%;width:0;background:var(--sil)}
+.mut{color:var(--mut);font-size:14px}
+.hint{background:var(--card);border:3px dashed var(--line);border-radius:14px;padding:8px 10px;margin:10px 0;font-size:14px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{margin:0;padding:8px 4px;font-size:14px}
+.tabs button.on{background:var(--acc)}
+.scene{position:relative;overflow:hidden;border:3px solid var(--line);border-radius:20px;box-shadow:0 4px 0 var(--line)}
+.scene svg{display:block;width:100%;height:auto}
+[data-s]{cursor:pointer}
+.truck{position:absolute;left:-50px;bottom:4px;font-size:26px;transform:scaleX(-1);pointer-events:none}
+.go{animation:drive 2.6s linear}
+@keyframes drive{to{left:70%}}
+#mine,#furn{opacity:.5}.plot #mine,.hasf #furn{opacity:1}
+.plot #signM,.hasf #signF{display:none}
+#man{display:none}.ask #man{display:block;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.cv{stroke-dasharray:6 6}.run .cv{animation:belt .5s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-12}}
+.fire{opacity:.3}.run .fire{opacity:1;animation:flick .35s ease-in-out infinite alternate}
+@keyframes flick{to{opacity:.65}}
+.sm{opacity:0;transform-box:fill-box}.run .sm{animation:smoke 2.4s ease-out infinite}
+.sm2{animation-delay:.8s!important}
+@keyframes smoke{from{opacity:.85;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}
+#cart{transform-box:fill-box}
+.work #cart,.dig #cart{animation:cartgo 1.5s ease-in-out infinite alternate}
+@keyframes cartgo{from{transform:translateX(0)}to{transform:translateX(62px)}}
+.slot{display:flex;align-items:center;gap:10px;border:3px dashed var(--line);border-radius:14px;padding:8px;margin-top:8px}
+.slot.p{border-style:solid;border-color:var(--pr)}
+.slot button{width:auto;margin:0;padding:8px 12px}
+.ot{flex:1;display:flex;flex-direction:column;font-size:14px}.ot b{font-size:16px}.pay{font-weight:700}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+#modal .card{max-width:340px;text-align:center;margin:0}
+.rst{background:transparent;color:var(--mut);box-shadow:none;border-style:dashed;font-weight:500}
+.app{position:relative}
+#menuBtn{position:absolute;right:12px;top:8px;width:auto;margin:0;padding:4px 12px}
+#menu{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 20px;overflow:auto}
+#menu.off{display:none}
+#menu .mbox{width:100%;max-width:360px;text-align:center}
+#menu .logo{font-size:64px}
+#menu h1{font-size:36px;margin:0 0 16px}
+#menu ol{text-align:left;padding-left:22px;line-height:1.5}
+#menu p{text-align:left;line-height:1.5}
+.row{display:flex;justify-content:space-between;border:3px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.go,.cv,.fire,.sm,#cart,#man{animation:none!important}}
+.qs{display:grid;gap:6px;margin:10px 0}
+.q{margin:0;text-align:left;font-size:13px;padding:8px 10px 11px;position:relative;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--line);display:flex;flex-direction:column;gap:2px}
+.q.ok{background:var(--btn);color:#3a2715}
+.q span{font-weight:500}
+.q i{position:absolute;left:0;bottom:0;height:5px;background:var(--acc)}
+.pulse{position:relative;outline:3px solid var(--pr);outline-offset:3px;animation:ring 1s ease-out infinite}
+.pulse::after{content:"👆";position:absolute;right:12px;bottom:-18px;font-size:26px;animation:pt .6s ease-in-out infinite alternate}
+@keyframes ring{0%{box-shadow:0 0 0 0 var(--pr),0 3px 0 var(--line)}100%{box-shadow:0 0 0 14px transparent,0 3px 0 var(--line)}}
+@keyframes pt{to{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.pulse,.pulse::after{animation:none!important}}
+.mp{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:14px}.mp .pb{flex:1;margin:0}
+.tabs button{font-size:12.5px;padding:8px 2px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:30;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.mp2{display:flex;gap:8px;align-items:center;margin-bottom:8px}.mp2 button{margin:0;flex:1;padding:8px}
+.ov{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 30px}
+.ov.off{display:none}.povin{max-width:480px;margin:0 auto}
+#tree{display:none}.snow #tree{display:inline}
+.scene.snow::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2.5px 2.5px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 80px 90px,#fff,transparent),radial-gradient(3px 3px at 140px 20px,#fff,transparent),radial-gradient(2px 2px at 60px 150px,#fff,transparent),radial-gradient(2.5px 2.5px at 170px 120px,#fff,transparent);background-size:200px 180px;animation:snowf 6s linear infinite}
+@keyframes snowf{to{background-position:-30px 180px}}
+@media (prefers-reduced-motion:reduce){.scene.snow::after{animation:none}}
+#dayBtn{position:absolute;left:12px;top:8px;width:auto;margin:0;padding:4px 12px}
+#dayBtn.dot::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5484d;border:2px solid var(--line)}
+#dov{z-index:25}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.dd{border:3px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px;background:var(--card)}
+.dd.on{background:var(--btn);color:#3a2715}.dd.done{opacity:.55}.dd.big{grid-column:span 2}
+#lTr.on,#lEn.on{background:var(--acc)}
+#langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}#langs button{margin:0}#langs button.on{background:var(--acc)}
+html[dir=rtl] #menu ol{text-align:right;padding-left:0;padding-right:22px}html[dir=rtl] #menu p,html[dir=rtl] .q{text-align:right}html[dir=rtl] .q i{left:auto;right:0}
+#shov{z-index:25}
+</style></head>
+<body><div class="app">
+<h1>⛏️ Deepvein Tycoon</h1><button id="menuBtn" aria-label="Menü">☰</button><button id="dayBtn" aria-label="Günlük ödül">🎁</button>
+<div class="bar">
+<div class="chip">🪙 <span id="coins"></span><small>para</small></div>
+<div class="chip">🪨 <span id="pit"></span><small>maden</small></div>
+<div class="chip">🧱 <span id="yard"></span><small>ocak önü</small></div>
+<div class="chip">🥈 <span id="bars"></span><small>ürün</small></div>
+</div>
+
+<div class="mp"><b id="mn"></b><div class="pb"><i id="mpb"></i></div><b id="mpc"></b></div>
+<div class="mp2"><button id="propBtn">🏠 Mülkler</button><button id="evBtn" style="display:none">🎄 Etkinlik</button><div class="chip" id="dia" role="button" style="flex:0 0 auto;padding:6px 12px;cursor:pointer"></div></div>
+<div class="scene" id="scene"><svg id="map" viewBox="0 0 360 190" role="img" aria-label="Maden haritası">
+<rect width="360" height="190" fill="var(--sky)"/><circle cx="322" cy="26" r="14" fill="#ffd95a"/>
+<path d="M0 118 Q50 58 150 92 L150 190 L0 190Z" fill="var(--hill,#8c6a45)"/>
+<g id="mine" data-s="mine"><path d="M30 154 V118 Q55 92 80 118 V154Z" fill="#1c1209" stroke="#5b3a1e" stroke-width="4"/>
+<rect x="24" y="112" width="62" height="7" rx="2" fill="#a8743a"/><rect x="24" y="112" width="6" height="44" fill="#a8743a"/><rect x="80" y="112" width="6" height="44" fill="#a8743a"/>
+<text x="55" y="106" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">MADEN</text>
+<path d="M40 156 H150" stroke="#5b3a1e" stroke-width="4"/><path d="M40 160 H150" stroke="#3a2715" stroke-width="5" stroke-dasharray="3 9"/>
+<g id="cart"><rect x="58" y="141" width="26" height="14" rx="3" fill="#7d8796" stroke="#3a2715" stroke-width="2"/><circle cx="66" cy="157" r="3.5" fill="#3a2715"/><circle cx="78" cy="157" r="3.5" fill="#3a2715"/><circle cx="65" cy="140" r="4" fill="#cfd8e3"/><circle cx="73" cy="139" r="4" fill="#9fb0c2"/><circle cx="81" cy="140" r="3.5" fill="#cfd8e3"/></g></g>
+
+<g id="furn" data-s="furn"><rect x="190" y="108" width="76" height="56" fill="#b5543a" stroke="#5b3a1e" stroke-width="3"/><path d="M184 108 H272 L262 96 H194Z" fill="#6b3a2a"/><rect x="240" y="66" width="14" height="32" fill="#8a4430" stroke="#5b3a1e" stroke-width="2"/>
+<path d="M208 164 V138 Q220 124 232 138 V164Z" fill="#2a1008"/><path class="fire" d="M212 164 Q212 146 220 136 Q228 146 228 164Z" fill="#ffb02e"/><path class="fire" d="M217 164 Q217 152 220 146 Q223 152 223 164Z" fill="#ff6a2e"/>
+<text x="228" y="121" font-size="9" font-weight="700" text-anchor="middle" fill="#fff">OCAK</text>
+<circle class="sm" cx="247" cy="62" r="6" fill="#cfcfd6"/><circle class="sm sm2" cx="251" cy="62" r="5" fill="#cfcfd6"/></g>
+
+<rect y="164" width="360" height="26" fill="#5d5d66"/><path d="M0 178 H360" stroke="#e8e2c8" stroke-width="2" stroke-dasharray="10 8"/>
+<g id="signM" data-s="mine"><text x="55" y="150" font-size="30" text-anchor="middle">🪧</text><rect x="10" y="153" width="90" height="20" rx="7" fill="#fff6de" stroke="#5b3a1e" stroke-width="2"/><text x="55" y="167" font-size="11" font-weight="700" text-anchor="middle" fill="#3a2715">ARAZİ 20 🪙</text></g>
+<g id="signF" data-s="furn"><text x="228" y="150" font-size="30" text-anchor="middle">🪧</text><rect x="185" y="153" width="86" height="20" rx="7" fill="#fff6de" stroke="#5b3a1e" stroke-width="2"/><text x="228" y="167" font-size="11" font-weight="700" text-anchor="middle" fill="#3a2715">OCAK 15 🪙</text></g>
+<text id="tree" x="270" y="162" font-size="26">🎄</text>
+<g data-s="dock"><rect x="306" y="126" width="46" height="38" fill="#d9c9a0" stroke="#5b3a1e" stroke-width="3"/><path d="M302 126 L329 106 L356 126Z" fill="#8a4430"/><rect x="318" y="142" width="22" height="22" fill="#5b3a1e"/><text x="329" y="123" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">SEVKİYAT</text></g>
+<g id="man" data-s="man"><text x="140" y="150" font-size="26">🧑‍🔧</text><rect x="104" y="108" width="100" height="22" rx="8" fill="#fff" stroke="#3a2715" stroke-width="2"/><text x="154" y="123" font-size="10" font-weight="700" text-anchor="middle" fill="#3a2715">Taşırım! 10 🪙</text></g>
+</svg><span class="truck" id="truck">🚚</span></div>
+
+<div id="quests"></div>
+<div class="tabs"><button data-t="mine">⛏️ Maden</button><button data-t="furn">🔥 Ocak</button><button data-t="dock">📦 Sevkiyat</button><button data-t="wk">💍 Atölye</button></div>
+<div class="card" id="panel"></div>
+<button class="rst" id="rst">Oyunu sıfırla</button>
+</div>
+<div id="menu"><div class="mbox">
+<div id="v-main"><div class="logo">⛏️</div><h1>Deepvein Tycoon</h1><p class="mut" style="text-align:center;margin-top:-8px">Mine. Smelt. Profit.</p>
+<button id="mPlay"></button><button id="mShop">💎 Elmas</button><button id="mDaily">🎁 Günlük ödül</button><button data-v="how">📖 Nasıl oynanır</button><button data-v="set">⚙️ Ayarlar</button><button data-v="about">ℹ️ Gizlilik ve hakkında</button></div>
+<div id="v-how" hidden><h2>📖 Nasıl oynanır</h2><ol><li>Araziyi satın al, madene dokunarak cevher kaz.</li><li>İşçi tut, kendisi kazsın. Maden dolmadan kamyoncuyu tut, cevheri ocağa taşısın.</li><li>Ocağı kur ve elle erit: 3 cevher 1 külçe eder.</li><li>Sevkiyat sekmesinden siparişlere külçe gönder, para kazan.</li><li>Parayla ocağı otomatikleştir, depoyu ve hızı geliştir.</li><li>Oyunu kapatsan bile üretim 3 saate kadar sürer.</li></ol><button data-v="main">← Geri</button></div>
+<div id="v-set" hidden><h2>⚙️ Ayarlar</h2><div class="row"><span>Dil / Language</span></div><div id="langs"><button id="lTr">Türkçe</button><button id="lEn">English</button><button data-l="ja">日本語</button><button data-l="ko">한국어</button><button data-l="ar">العربية</button><button data-l="ru">Русский</button><button data-l="de">Deutsch</button><button data-l="es">Español</button><button data-l="fr">Français</button><button data-l="pt">Português</button></div><p class="mut">Daha fazla dil yakında.</p><button id="mReset">Kayıtlı oyunu sil</button><button data-v="main">← Geri</button></div>
+<div id="v-about" hidden><h2>ℹ️ Gizlilik ve hakkında</h2><p>Deepvein Tycoon tek oyunculu bir oyundur. İlerlemen ve dil tercihin yalnızca bu cihazda saklanır. Kişisel veri toplanmaz ve paylaşılmaz; reklam, analiz aracı veya çevrimiçi hesap yoktur. Tüm verini Ayarlar’dan veya uygulamayı kaldırarak silebilirsin.</p><button id="ppBtn" hidden>Gizlilik politikasını aç</button><p class="mut">Sürüm: prototip 0.2</p><button data-v="main">← Geri</button></div>
+</div></div>
+<div id="prop" class="ov off"><div class="povin"><h1 style="font-size:22px">🏠 Mülkler</h1><div id="pbody"></div><button id="pclose">← Geri</button></div></div>
+<div id="evov" class="ov off"><div class="povin"><h1 id="evt" style="font-size:22px"></h1><div id="evb"></div><button id="evgo">🎄 Süs siparişine git (Sevkiyat)</button><button id="evclose">← Geri</button></div></div>
+<div id="dov" class="ov off"><div class="povin"><h1 style="font-size:22px">🎁 Günlük ödül</h1><div id="dinfo" class="mut"></div><div id="dgrid" class="dg"></div><button id="dclaim">🎁 Ödülü al</button><button id="dclose">← Geri</button></div></div>
+<div id="shov" class="ov off"><div class="povin"><h1 style="font-size:22px">💎 Elmas</h1><div id="shb"></div><button id="shclose">← Geri</button></div></div>
+<div id="toast"></div>
+<div id="modal"><div class="card"><h2>Hoş geldin!</h2><p id="mt"></p><button id="mok">Tamam</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id),K="silvermine_v2",MAXOFF=10800,ML=200,MW=20,GROW=1.06;
+const MN=[{n:"Taş",e:"🪨",p:"Taş blok",pe:"🧱",mul:1,col:"#8c7b6b"},{n:"Bakır",e:"🟠",p:"Bakır külçe",pe:"🟧",mul:8,col:"#9a5b3a"},{n:"Gümüş",e:"⚪",p:"Gümüş külçe",pe:"⬜",mul:64,col:"#8a95a3"},{n:"Altın",e:"🟡",p:"Altın külçe",pe:"🟨",mul:512,col:"#b08a2c"}];
+const PR=[{k:"ring",n:"Yüzük",e:"💍",c:150,b:2,x:1.3},{k:"neck",n:"Kolye",e:"📿",c:700,b:4,x:1.5},{k:"watch",n:"Saat",e:"⌚",c:2500,b:8,x:1.8}];
+const def=()=>({coins:50,mi:0,plot:false,workers:0,pit:0,truck:false,tp:0,furn:false,yard:0,bars:0,run:false,prog:0,k:1,auto:false,lv:{m:1,d:1,t:1,f:1},ul:{ship:false,wk:false},wu:{},inv:{ring:0,neck:0,watch:0},pm:0,dj:0,sold:0,slots:[null,null,null],wait:[0,0,0],made:0,dl:0,qc:{},dia:0,own:{},dg:{},pv:false,evp:{},es:null,ew:20,dr:{day:0,last:"",badge:0},sel:"mine",t:Date.now()});
+let s=def();
+try{const r=localStorage.getItem(K);if(r){const o=JSON.parse(r);s=Object.assign(def(),o);s.lv=Object.assign({m:1,d:1,t:1,f:1},o.lv||{});s.ul=Object.assign({ship:false,wk:false},o.ul||{});s.qc=o.qc||{};s.wu=o.wu||{};s.inv=Object.assign({ring:0,neck:0,watch:0},o.inv||{});s.own=o.own||{};s.dg=o.dg||{};s.evp=o.evp||{};s.dr=Object.assign({day:0,last:"",badge:0},o.dr||{})}}catch(e){}
+const f=n=>n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e4?(n/1e3).toFixed(1)+"K":Math.floor(n).toString();
+const LB={m:15,d:20,t:25,f:40},mine=()=>MN[s.mi];
+const lc=(k,l)=>Math.round(LB[k]*Math.pow(GROW,l-1)*mine().mul*(s.mi==0?0.5:1));
+const rate=()=>0.5*(1+0.1*(s.lv.m-1)),cap=()=>Math.round(20*(1+0.5*(s.lv.d-1))),trip=()=>Math.round(10*(1+0.4*(s.lv.t-1)));
+const cyc=()=>Math.max(2,5-0.02*(s.lv.f-1)),bat=()=>1+Math.floor((s.lv.f-1)/5);
+const price=()=>9*(1+0.06*(s.lv.f-1))*mine().mul*(1+0.1*s.mi);
+const wc=()=>Math.round(5*Math.pow(1.5,s.workers)),tap=()=>Math.max(1,Math.round(2*rate()));
+const pct=()=>Math.floor((s.lv.m+s.lv.d+s.lv.t-3)/(3*(ML-1))*100);
+const HS=[
+ {id:"h0",n:"Taş kulübe",e:"🏚️",m:0,k:"h",c:8000,b:0.05,f:10},
+ {id:"h0p",n:"Taş konak (premium)",e:"🏰",m:0,k:"h",d:100,b:0.075,f:25},
+ {id:"c0",n:"Kamyonet",e:"🛻",m:0,k:"c",c:6000,b:0.10,f:10},
+ {id:"c0p",n:"Premium pikap",e:"🚙",m:0,k:"c",d:100,b:0.15,f:25},
+ {id:"h1",n:"Bakır çatılı ev",e:"🏠",m:1,k:"h",c:80000,b:0.05,f:10},
+ {id:"h1p",n:"Bakır villa (premium)",e:"🏡",m:1,k:"h",d:100,b:0.075,f:25},
+ {id:"c1",n:"Bakır kaplı araba",e:"🚗",m:1,k:"c",c:60000,b:0.10,f:10},
+ {id:"c1p",n:"Premium spor araba",e:"🏎️",m:1,k:"c",d:100,b:0.15,f:25},
+ {id:"h2",n:"Gümüş çatılı ev",e:"🏢",m:2,k:"h",c:800000,b:0.03,f:10},
+ {id:"h2p",n:"Gümüş villa (premium)",e:"🏬",m:2,k:"h",d:100,b:0.045,f:25},
+ {id:"c2",n:"Gümüş kaplı araba",e:"🚐",m:2,k:"c",c:600000,b:0.06,f:10},
+ {id:"c2p",n:"Gümüş spor araba (premium)",e:"🚘",m:2,k:"c",d:100,b:0.09,f:25},
+ {id:"h3",n:"Altın çatılı ev",e:"🏨",m:3,k:"h",c:8000000,b:0.02,f:10},
+ {id:"h3p",n:"Altın villa (premium)",e:"🏯",m:3,k:"h",d:100,b:0.03,f:25},
+ {id:"c3",n:"Altın kaplı araba",e:"🚕",m:3,k:"c",c:6000000,b:0.04,f:10},
+ {id:"c3p",n:"Altın spor araba (premium)",e:"🚁",m:3,k:"c",d:100,b:0.06,f:25},
+ {id:"x_h",n:"Kar kulübesi",e:"🛖",m:-1,ev:"xmas",k:"h",b:0.03,f:15},{id:"x_c",n:"Kızaklı araba",e:"🛷",m:-1,ev:"xmas",k:"c",b:0.05,f:15}];
+const bon=k=>1+HS.reduce((a,x)=>a+(s.own[x.id]&&x.k==k&&!x.ev?x.b:0),0)+Math.min(0.25,HS.reduce((a,x)=>a+(s.own[x.id]&&x.k==k&&x.ev?x.b:0),0)),incMul=()=>bon("h"),offMul=()=>bon("c");
+const now=()=>Date.now();
+const msg=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(window.tt);window.tt=setTimeout(()=>e.classList.remove("on"),3000)};
+
+const have=k=>k=="bar"?s.bars:(s.inv[k]||0);
+function newOrder(i){const p=i==2,av=PR.filter(x=>s.wu[x.k]);
+ if(i>0&&av.length&&Math.random()<0.6){const x=av[Math.floor(Math.random()*av.length)],need=(1+Math.floor(Math.random()*(p?3:2)))*Math.ceil(bat()/3);
+  return{item:x.k,need,rew:Math.round(need*x.b*price()*x.x*(0.95+Math.random()*0.3)*(p?1.8:1))}}
+ const need=Math.round((p?5+Math.floor(Math.random()*4):2+Math.floor(Math.random()*4))*bat());
+ return{item:"bar",need,rew:Math.round(need*price()*(0.9+Math.random()*0.35)*(p?2.4:1))}}
+const EV=[{id:"xmas",n:"Kış Şenliği",e:"❄️",s:"2026-12-20",f:"2027-01-05",tiers:[{p:100,dia:25},{p:300,own:"x_h"},{p:600,own:"x_c"},{p:1000,dia:100}]}];
+const evA=()=>{const t=now();return EV.find(e=>(t>=Date.parse(e.s)&&t<Date.parse(e.f)+864e5))};
+function newEv(){const av=PR.filter(x=>s.wu[x.k]),u=av.length&&Math.random()<0.5?av[Math.floor(Math.random()*av.length)]:null;
+ if(u){const need=1+Math.floor(Math.random()*2);return{item:u.k,need,rew:Math.round(need*u.b*price()*u.x*1.4),pts:15+Math.floor(Math.random()*6)}}
+ const need=Math.round((3+Math.floor(Math.random()*3))*bat());return{item:"bar",need,rew:Math.round(need*price()*1.4),pts:10+Math.floor(Math.random()*6)}}
+function delEv(){const o=s.es,ev=evA();if(!o||!ev)return;const k=o.item||"bar";if(have(k)<o.need)return;
+ if(k=="bar")s.bars-=o.need;else s.inv[k]-=o.need;
+ s.coins+=o.rew*incMul();const st=s.evp[ev.id]||(s.evp[ev.id]={pts:0,cl:{}});st.pts+=o.pts;
+ s.es=null;s.ew=40+Math.random()*20;drive();render()}
+function evSlot(){const ev=evA();if(!ev)return"";const o=s.es,m=mine();
+ if(!o)return `<div class="slot p" style="border-color:#3fa66b"><div class="ot"><b>🎄 ${ev.n} siparişi</b><span>Yeni süs siparişi bekleniyor… <b id="we"></b></span></div></div>`;
+ const k=o.item||"bar",x=PR.find(z=>z.k==k),hv=have(k);
+ return `<div class="slot p" style="border-color:#3fa66b"><div class="ot"><b>🎄 ${ev.n} siparişi</b><span>İstenen: ${f(o.need)} × ${x?x.e+" "+x.n:m.pe+" "+m.p}</span><span>Elinde: ${f(hv)}/${f(o.need)} · ❄️ +${o.pts}</span></div><div class="pay">${f(o.rew*incMul())} 🪙</div><button data-ev="1"${hv<o.need?" disabled":""}>Gönder</button></div>`}
+function drive(){const t=$("truck");t.classList.remove("go");void t.offsetWidth;t.classList.add("go")}
+function startS(){const k=Math.min(bat(),Math.floor(s.yard/3));if(s.furn&&!s.run&&k>=1){s.yard-=3*k;s.k=k;s.run=true;s.prog=0}}
+
+function tick(dt){
+ if(s.plot&&s.workers)s.pit=Math.min(cap(),s.pit+s.workers*rate()*dt);
+ if(s.truck&&s.pit>=1){s.tp+=dt;if(s.tp>=6){const m=Math.min(s.pit,trip());s.pit-=m;s.yard+=m;s.tp=0;drive()}}
+ if(!s.furn)return;
+ if(s.auto)startS();
+ if(s.run){s.prog+=dt;if(s.prog>=cyc()){s.bars+=s.k;s.made+=s.k;s.run=false;s.prog=0}}
+ if(s.ul.ship)for(let i=0;i<3;i++)if(!s.slots[i]){s.wait[i]-=dt;if(s.wait[i]<=0)s.slots[i]=newOrder(i)}
+ if(s.ul.ship&&evA()&&!s.es){s.ew-=dt;if(s.ew<=0)s.es=newEv()}
+}
+function offline(sec){
+ sec=Math.min(sec,MAXOFF);let g=0,nb=0,bb=0;const om=offMul();
+ if(s.plot&&s.workers){g=s.workers*rate()*sec;
+  if(s.truck){const mv=Math.min(g+s.pit,Math.floor(sec/6)*trip());s.yard+=mv*om;s.pit=Math.max(0,Math.min(cap(),s.pit+g-mv))}else s.pit=Math.min(cap(),s.pit+g)}
+ if(s.furn){
+  if(s.run){s.bars+=s.k;s.made+=s.k;nb+=s.k;s.run=false;s.prog=0}
+  if(s.auto){const u=Math.min(Math.floor(sec/cyc())*bat(),Math.floor(s.yard/3));s.yard-=u*3;const w=Math.floor(u*om);bb=w-u;s.bars+=w;s.made+=w;nb+=w}
+  if(s.ul.ship)for(let i=0;i<3;i++)if(!s.slots[i]&&sec>s.wait[i])s.slots[i]=newOrder(i);
+  if(s.ul.ship&&evA()&&!s.es&&sec>s.ew)s.es=newEv()}
+ return{g:g*om,nb,sec,bb,om}
+}
+function save(){try{s.t=Date.now();localStorage.setItem(K,JSON.stringify(s))}catch(e){}}
+
+const QT=[
+ {id:"plot",t:"Maden arazisini satın al",go:["mine","plot"],p:()=>+s.plot,g:1,r:5},
+ {id:"wk",t:"İlk işçiyi tut",go:["mine","wk"],p:()=>s.workers,g:1,r:5},
+ {id:"tr",t:"Kamyoncuyu tut → Ocak açılır",go:["mine","truck"],p:()=>+s.truck,g:1,r:5},
+ {id:"fu",t:"Eritme ocağını kur",go:["furn","fb"],p:()=>+s.furn,g:1,r:10},
+ {id:"mk",t:"İlk ürününü üret",go:["furn","smelt"],p:()=>s.made,g:1,r:10},
+ {id:"sl",t:"İlk ürününü pazarda sat",go:["furn","sellb"],p:()=>s.sold,g:1,r:10},
+ {id:"au",t:"Ocak işçisini tut",go:["furn","auto"],p:()=>+s.auto,g:1,r:30},
+ {id:"f5",t:"Ocağı Lv.5 yap → Sevkiyat açılır",go:["furn","lf"],p:()=>s.lv.f,g:5,r:60},
+ {id:"dl",t:"İlk siparişi gönder",go:["dock","i"],p:()=>s.dl,g:1,r:15}];
+const LN={m:"Madeni",d:"Depoyu",t:"Taşımayı",f:"Ocağı"};
+const tier=L=>Object.keys(LN).forEach(k=>QT.push({id:k+L,t:LN[k]+" Lv."+L+" yap"+(k=="f"&&L==10?" → Atölye açılır":""),go:[k=="f"?"furn":"mine","l"+k],p:()=>s.lv[k],g:L,r:lc(k,L)*2}));
+tier(10);
+QT.push({id:"wr",t:"Atölyede yüzüğü aç",go:["wk","wu_ring"],p:()=>+!!s.wu.ring,g:1,r:150},{id:"wp",t:"İlk yüzüğünü üret",go:["wk","wm_ring"],p:()=>s.pm,g:1,r:50},{id:"wo",t:"Bir ürün siparişini gönder (Sevkiyat)",go:["dock","i"],p:()=>s.dj,g:1,r:100});
+[50,100,200].forEach(tier);
+MN.forEach((m,i)=>QT.push({id:"fin"+i,t:m.n+" madenini %100 yap",go:["mine","next"],p:()=>s.mi>i?100:(s.mi==i?pct():0),g:100,r:lc("m",100)*3}));
+let hl=null,lastQ="";
+function quests(){
+ const a=QT.filter(q=>!s.qc[q.id]).slice(0,3);
+ const h=a.length?`<div class="qs">`+a.map(q=>{const v=Math.min(q.p(),q.g),ok=v>=q.g;
+  return `<button class="q${ok?" ok":""}" data-q="${q.id}"><b>${q.t}</b><span>${ok?"✅ Ödülü almak için dokun":f(v)+" / "+f(q.g)} · 🎁 ${f(q.r)} 🪙</span><i style="width:${v/q.g*100}%"></i></button>`}).join("")+`</div>`:`<div class="hint">Tüm görevler tamam! 🎉</div>`;
+ if(h!==lastQ){$("quests").innerHTML=h;lastQ=h}
+}
+
+const ub=(a,k,txt)=>{const l=s.lv[k];return l>=ML?`<div class="mut" style="margin-top:8px">${txt} ✅ MAX</div>`:`<button data-a="${a}"${s.coins<lc(k,l)?" disabled":""}>${txt} → ${f(lc(k,l))} 🪙</button>`};
+const lock=(t,b,a)=>`<h2>🔒 ${t}</h2><p class="mut">${b}</p>${a?`<button data-a="${a[0]}">${a[1]}</button>`:""}`;
+let lastP="";
+function panel(){
+ const t=s.sel,L=s.lv,m=mine();let h="";
+ if(t=="mine"){
+  if(!s.plot)h=`<h2>🔒 Maden arazisi</h2><p class="mut">Boş bir arazi. Satın alıp kazmaya başla.</p><button data-a="plot"${s.coins<20?" disabled":""}>Maden arazisini satın al (20 🪙)</button>`;
+  else{h=`<h2>${m.e} ${m.n} madeni · %${pct()}</h2><div class="mut">Kazılan cevher: ${f(s.pit)} / ${f(cap())} · Üretim: ${(s.workers*rate()).toFixed(1)} cevher/sn</div><div class="pb"><i id="pp"></i></div>
+<button data-a="dig"${s.pit>=cap()?" disabled":""}>⛏️ Kaz (+${tap()})</button>`;
+   if(!s.truck)h+=`<p class="mut" style="margin:10px 0 0">Kazılan cevheri ocağa taşımak için kamyoncu gerekir. Ocak sekmesi de bununla açılır.</p><button data-a="truck"${s.coins<10?" disabled":""}>🚚 Kamyoncuyu tut → 10 🪙</button>`;
+   h+=s.workers>=MW?`<div class="mut" style="margin-top:8px">👷 ${MW}/${MW} işçi</div>`:`<button data-a="wk"${s.coins<wc()?" disabled":""}>👷 İşçi tut (${s.workers}/${MW}) → ${f(wc())} 🪙</button>`;
+   h+=ub("lm","m",`⛏️ Maden Lv.${L.m} · işçi başı ${rate().toFixed(1)} cevher/sn`)+ub("ld","d",`📦 Depo Lv.${L.d} · ${f(cap())} cevher`);
+   if(s.truck)h+=ub("lt","t",`🚚 Taşıma Lv.${L.t} · ${f(trip())} cevher/sefer`);
+   if(!s.furn)h+=`<button data-a="sell"${s.pit<2?" disabled":""}>🛒 Cevheri pazarda sat (2 cevher → 1 🪙)</button>`;
+   if(pct()>=100)h+=s.mi<MN.length-1?`<button data-a="next">⬆️ ${MN[s.mi+1].n} madenine geç (+%10 kalıcı gelir)</button>`:`<div class="mut" style="margin-top:8px">🔒 Yeni madenler yakında…</div>`;
+   else h+=`<div class="mut" style="margin-top:10px">Sonraki maden: 🔒 ??? (Maden, Depo ve Taşıma Lv.200 olunca açılır)</div>`}
+ }else if(t=="furn"){
+  if(!s.truck)h=lock("Eritme ocağı","Açmak için Maden sekmesinden kamyoncuyu tut.",["gomine","⛏️ Maden sekmesine git"]);
+  else if(!s.furn)h=`<h2>🪧 Eritme ocağı</h2><p class="mut">Cevheri ürüne çevirir.</p><button data-a="fb"${s.coins<15?" disabled":""}>Eritme ocağını kur (15 🪙)</button>`;
+  else{h=`<h2>🔥 Eritme ocağı</h2><div class="mut">${s.run?"Eritiyor… "+3*s.k+" cevher → "+s.k+" "+m.p:"Bekliyor. Ocak önünde "+f(s.yard)+" cevher var (3 cevher = 1 ürün)."}</div><div class="pb"><i id="fp"></i></div>
+<button data-a="smelt"${s.run||s.yard<3?" disabled":""}>🔥 Elle erit</button>`;
+   h+=s.auto?`<div class="mut" style="margin-top:8px">🤖 Ocak işçisi çalışıyor.</div>`:`<button data-a="auto"${s.coins<25?" disabled":""}>🤖 Ocak işçisini tut → 25 🪙</button>`;
+   h+=ub("lf","f",`🔥 Ocak Lv.${L.f} · ${bat()} ürün / ${cyc().toFixed(1)} sn`);
+   h+=`<button data-a="sellb"${s.bars<1?" disabled":""}>🛒 Pazarda sat (${f(s.bars)} ${m.pe} → ${f(s.bars*price()*0.6*incMul())} 🪙)</button><div class="mut" style="margin-top:6px">Ürün başı pazar fiyatı: ${(price()*0.6*incMul()).toFixed(1)} 🪙${s.ul.ship?"":" · Sevkiyat siparişleri daha çok öder"}</div>`}
+ }else if(t=="dock"){
+  if(!s.ul.ship)h=lock("Sevkiyat",`Açmak için Ocağı Lv.5 yap (şu an Lv.${L.f}).`,["gofurn","🔥 Ocak sekmesine git"]);
+  else{h=`<h2>📦 Sevkiyat siparişleri</h2>`+evSlot()+s.slots.map((o,i)=>{const p=i==2,n=p?"⭐ Premium":"Sipariş";
+   if(!o)return `<div class="slot${p?" p":""}"><div class="ot"><b>${n}</b><span>Yeni sipariş bekleniyor… <b id="wt${i}"></b></span></div></div>`;
+   const k=o.item||"bar",x=PR.find(z=>z.k==k),nm=x?x.e+" "+x.n:m.pe+" "+m.p,hv=have(k);
+   return `<div class="slot${p?" p":""}"><div class="ot"><b>${n}</b><span>İstenen: ${f(o.need)} × ${nm}</span><span>Elinde: ${f(hv)}/${f(o.need)}${x&&hv<o.need?" · Atölyede üret":""}</span></div><div class="pay">${f(o.rew*incMul())} 🪙</div><button data-i="${i}"${hv<o.need?" disabled":""}>Gönder</button></div>`}).join("")}
+ }else{
+  if(!s.ul.wk)h=lock("Atölye",`Açmak için Ocağı Lv.10 yap (şu an Lv.${L.f}).`,["gofurn","🔥 Ocak sekmesine git"]);
+  else h=`<h2>💍 Atölye</h2><p class="mut">Buradaki ürünler satılmaz, stoğa girer. Sevkiyat siparişleri bunları ister: önce Sevkiyat’a bak, istenen ürünü burada üret.</p><div class="mut">Elindeki ürün: ${f(s.bars)} ${m.pe}</div>`+PR.map(x=>{const u=s.wu[x.k],rq=s.slots.reduce((a,o)=>a+(o&&o.item==x.k?o.need:0),0);
+   return `<div class="slot"><div class="ot"><b>${x.e} ${x.n}${u?" · Stok: "+f(s.inv[x.k]):""}</b><span>${u?x.b+" ürün → 1 "+x.n.toLowerCase()+(rq?" · Siparişte istenen: "+f(rq):""):"Açmak için "+f(x.c)+" 🪙"}</span></div><button data-a="${u?"wm_":"wu_"}${x.k}"${u?(s.bars<x.b?" disabled":""):(s.coins<x.c?" disabled":"")}>${u?"Üret":"Aç"}</button></div>`}).join("");
+ }
+ if(h!==lastP){$("panel").innerHTML=h;lastP=h}
+ let tg=null;
+ if(hl&&Date.now()<hl.until){
+  if(hl.tab!=s.sel)tg=document.querySelector('.tabs [data-t="'+hl.tab+'"]');
+  else tg=document.querySelector(hl.a=="i"?"#panel [data-i]:not([disabled])":'#panel [data-a="'+hl.a+'"]')||(hl.a=="i"?document.querySelector("#panel [data-i]"):null)}
+ document.querySelectorAll(".pulse").forEach(x=>{if(x!==tg)x.classList.remove("pulse")});
+ if(tg&&!tg.classList.contains("pulse"))tg.classList.add("pulse");
+ const a=$("pp"),b=$("fp");
+ for(let i=0;i<3;i++){const w=$("wt"+i);if(w)w.textContent=Math.max(1,Math.ceil(s.wait[i]))+" sn"}
+ {const we=$("we");if(we)we.textContent=Math.max(1,Math.ceil(s.ew))+" sn"}
+ if(a)a.style.width=(s.pit/cap()*100)+"%";
+ if(b)b.style.width=(s.run?Math.min(100,s.prog/cyc()*100):0)+"%";
+}
+function render(){
+ if(s.lv.f>=5&&!s.ul.ship){s.ul.ship=true;s.wait=[3,8,15];msg("📦 Sevkiyat açıldı!")}
+ if(s.lv.f>=10&&!s.ul.wk){s.ul.wk=true;msg("💍 Atölye açıldı!")}
+ if(pct()>=100&&!s.dg[s.mi]){s.dg[s.mi]=true;s.dia+=50;msg("🎉 "+mine().n+" madeni %100! +50 💎")}
+ $("dia").textContent="💎 "+s.dia;renderProp();renderEv();renderDr();renderShop();
+ $("coins").textContent=f(s.coins);$("pit").textContent=f(s.pit);$("yard").textContent=f(s.yard);$("bars").textContent=f(s.bars);
+ $("mn").textContent=mine().e+" "+mine().n+" madeni";$("mpb").style.width=pct()+"%";$("mpc").textContent="%"+pct();
+ $("scene").style.setProperty("--hill",evA()?"#e6eef5":mine().col);$("evBtn").style.display=evA()?"":"none";$("scene").classList.toggle("snow",!!evA());
+ const c=$("scene").classList;c.toggle("plot",s.plot);c.toggle("hasf",s.furn);c.toggle("run",!!(s.furn&&s.run));c.toggle("work",s.plot&&s.workers>0);c.toggle("ask",s.plot&&!s.truck&&s.pit>=10);
+ quests();
+ const TB={mine:["⛏️ Maden",1],furn:["🔥 Ocak",s.truck],dock:["📦 Sevkiyat",s.ul.ship],wk:["💍 Atölye",s.ul.wk]};
+ document.querySelectorAll(".tabs button").forEach(b=>{const x=TB[b.dataset.t],tx=(x[1]?"":"🔒 ")+x[0];if(b.textContent!=tx)b.textContent=tx;b.classList.toggle("on",b.dataset.t==s.sel)});
+ panel();
+}
+function act(a){
+ hl=null;
+ if(a=="plot"&&s.coins>=20){s.coins-=20;s.plot=true}
+ else if(a=="dig"&&s.plot){s.pit=Math.min(cap(),s.pit+tap());const c=$("scene").classList;c.add("dig");clearTimeout(window.dg);window.dg=setTimeout(()=>c.remove("dig"),1500)}
+ else if(a=="wk"&&s.workers<MW&&s.coins>=wc()){s.coins-=wc();s.workers++}
+ else if(a=="sell"&&s.pit>=2){s.pit-=2;s.coins+=1}
+ else if(a=="fb"&&s.truck&&s.coins>=15){s.coins-=15;s.furn=true;if(s.ul.ship)s.wait=[3,8,15]}
+ else if(a=="smelt")startS();
+ else if(a=="sellb"&&s.bars>=1){s.coins+=s.bars*price()*0.6*incMul();s.sold+=s.bars;s.bars=0}
+ else if(a=="auto"&&s.coins>=25){s.coins-=25;s.auto=true}
+ else if(a=="truck"&&s.coins>=10){s.coins-=10;s.truck=true;msg("🔥 Ocak sekmesi açıldı!")}
+ else if(a=="gomine")s.sel="mine";
+ else if(a=="gofurn")s.sel="furn";
+ else if(a=="next"&&pct()>=100&&s.mi<MN.length-1){s.mi++;s.lv={m:1,d:1,t:1,f:1};s.pit=0;s.yard=0;s.run=false;s.prog=0;s.slots=[null,null,null];s.wait=[3,8,15];msg("🎉 "+mine().n+" madeni açıldı!")}
+ else if(a&&a.slice(0,3)=="wu_"){const x=PR.find(z=>z.k==a.slice(3));if(x&&!s.wu[x.k]&&s.coins>=x.c){s.coins-=x.c;s.wu[x.k]=true}}
+ else if(a&&a.slice(0,3)=="wm_"){const x=PR.find(z=>z.k==a.slice(3));if(x&&s.wu[x.k]&&s.bars>=x.b){s.bars-=x.b;s.inv[x.k]++;s.pm++}}
+ else if(a&&a[0]=="l"){const k=a[1],l=s.lv[k];if(l<ML&&s.coins>=lc(k,l)){s.coins-=lc(k,l);s.lv[k]++}}
+ render();
+}
+function deliver(i){const o=s.slots[i],k=o&&o.item||"bar";if(!o||have(k)<o.need)return;if(k=="bar")s.bars-=o.need;else{s.inv[k]-=o.need;s.dj++}s.coins+=o.rew*incMul();s.slots[i]=null;s.wait[i]=i==2?25+Math.random()*10:15+Math.random()*5;s.dl++;drive();render()}
+
+$("panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i!==undefined)deliver(+b.dataset.i);else if(b.dataset.ev)delEv();else act(b.dataset.a)});
+$("quests").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const q=QT.find(x=>x.id==b.dataset.q);if(!q||s.qc[q.id])return;
+ if(q.p()>=q.g){s.coins+=q.r;s.qc[q.id]=true;render();return}
+ s.sel=q.go[0];hl={tab:q.go[0],a:q.go[1],until:Date.now()+8000};render();
+ let t=document.querySelector("#panel .pulse");
+ if(!t){const b=document.querySelector("#panel button[data-a]:not([disabled])")||document.querySelector("#panel button[data-a]");
+  if(b){hl.a=b.dataset.a;render();t=document.querySelector("#panel .pulse");msg("Önce buradan başla 👆")}}
+ if(t){t.scrollIntoView({block:"center"});[150,400].forEach(d=>setTimeout(()=>{const u=document.querySelector("#panel .pulse");if(u)u.scrollIntoView({block:"center"})},d))}});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){s.sel=b.dataset.t;render();const u=document.querySelector("#panel .pulse");if(u)u.scrollIntoView({block:"center"})}});
+$("map").addEventListener("click",e=>{const g=e.target.closest("[data-s]");if(!g)return;const k=g.dataset.s;
+ if(k=="man"){act("truck");return}
+ s.sel=k=="dock"?"dock":k;if(k=="mine"&&s.plot){act("dig");return}render()});
+let lastR="";
+function renderProp(){
+ if($("prop").classList.contains("off"))return;
+ const fame=HS.reduce((a,x)=>a+(s.own[x.id]?x.f:0),0);
+ let h=`<div class="mut">⭐ Şöhret: <b>${fame}</b> · 💎 ${s.dia}</div><div class="mut">Gelir bonusu: +%${(incMul()*100-100).toFixed(1)} · Çevrimdışı kazanç bonusu: +%${(offMul()*100-100).toFixed(1)}</div>`;
+ MN.forEach((m,i)=>{h+=`<h2 style="margin-top:14px">${m.e} ${m.n} mülkleri</h2>`;
+  if(s.mi<i)h+=`<p class="mut">🔒 ${m.n} madenini açınca satın alınabilir.</p>`;
+  else h+=HS.filter(x=>x.m==i).map(x=>{const o=s.own[x.id],ok=x.c?s.coins>=x.c:s.dia>=x.d;
+   return `<div class="slot${x.d?" p":""}"><div class="ot"><b>${x.e} ${x.n}</b><span>${x.k=="h"?"Gelir +%":"Çevrimdışı kazanç +%"}${x.b*100} · ⭐ ${x.f}</span></div>${o?`<div class="pay">✅</div>`:`<button data-b="${x.id}"${ok?"":" disabled"}>${x.c?f(x.c)+" 🪙":x.d+" 💎"}</button>`}</div>`}).join("")});
+
+ h+=`<h2 style="margin-top:14px">❄️ Etkinlik mülkleri</h2>`+HS.filter(x=>x.ev).map(x=>`<div class="slot"><div class="ot"><b>${x.e} ${x.n}</b><span>${x.k=="h"?"Gelir +%":"Çevrimdışı kazanç +%"}${x.b*100} · ⭐ ${x.f}</span></div><div class="pay">${s.own[x.id]?"✅":"🔒 Etkinlikten"}</div></div>`).join("");
+ if(h!==lastR){$("pbody").innerHTML=h;lastR=h}
+}
+$("pbody").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=HS.find(z=>z.id==b.dataset.b);if(!x||s.own[x.id]||s.mi<x.m)return;
+ if(x.c&&s.coins>=x.c){s.coins-=x.c;s.own[x.id]=true;msg("🎉 "+x.n+" satın alındı!")}
+ else if(x.d&&s.dia>=x.d){s.dia-=x.d;s.own[x.id]=true;msg("🎉 "+x.n+" satın alındı!")}
+ render()});
+$("propBtn").onclick=()=>{$("prop").classList.remove("off");render()};
+$("pclose").onclick=()=>$("prop").classList.add("off");
+let lastE="";
+function renderEv(){
+ if($("evov").classList.contains("off"))return;
+ const ev=evA();if(!ev){$("evov").classList.add("off");return}
+ const st=s.evp[ev.id]||(s.evp[ev.id]={pts:0,cl:{}});
+ const left=s.pv?"önizleme":Math.max(1,Math.ceil((Date.parse(ev.f)+864e5-Date.now())/864e5))+" gün kaldı";
+ $("evt").textContent="🎄 "+ev.n;
+ const h=`<div class="mut">${left} · ❄️ <b>${f(st.pts)}</b> kar tanesi</div><p class="mut">Sevkiyat’taki 🎄 süs siparişlerini gönder, kar tanesi kazan. Ödüller kalıcıdır.</p>`+ev.tiers.map((t,i)=>{const ok=st.pts>=t.p,c=st.cl[i],hs=t.own&&HS.find(z=>z.id==t.own),nm=t.dia?"💎 "+t.dia+" elmas":hs.e+" "+hs.n+" ("+(hs.k=="h"?"gelir +%":"çevrimdışı +%")+hs.b*100+")";
+  return `<div class="slot${i==3?" p":""}"><div class="ot"><b>${nm}</b><span>❄️ ${t.p}${ok||c?"":" · "+f(st.pts)+"/"+t.p}</span></div>${c?`<div class="pay">✅</div>`:`<button data-cl="${i}"${ok?"":" disabled"}>Al</button>`}</div>`}).join("");
+ if(h!==lastE){$("evb").innerHTML=h;lastE=h}
+}
+$("evb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const ev=evA();if(!ev)return;const st=s.evp[ev.id],t=ev.tiers[+b.dataset.cl];if(!st||!t||st.cl[b.dataset.cl]||st.pts<t.p)return;
+ st.cl[b.dataset.cl]=true;if(t.dia){s.dia+=t.dia;msg("💎 +"+t.dia)}else{s.own[t.own]=true;msg("🎉 Ödül kazanıldı!")}render()});
+$("evBtn").onclick=()=>{$("evov").classList.remove("off");render()};
+$("evclose").onclick=()=>$("evov").classList.add("off");
+$("evgo").onclick=()=>{$("evov").classList.add("off");s.sel="dock";render()};
+const DR=[{c:15},{c:20},{d:20},{c:20},{c:25},{c:30},{d:30,b:1}];
+const dayKey=()=>{const d=new Date(now());return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const canDr=()=>s.dr.last!=dayKey();
+const est=()=>{const o=s.workers*rate(),t=s.truck?trip()/6:o,b=Math.min(o,t)/3,bs=s.furn?Math.min(b,bat()/cyc()):b*0.5;return bs*price()*incMul()};
+const drC=m=>Math.round(Math.max(50,est()*60*m));
+const drOf=i=>{const r=DR[i];return r.d?"💎 "+r.d:"🪙 "+f(drC(r.c))};
+function claimDr(){if(!canDr())return;const i=s.dr.day,r=DR[i];
+ if(r.d){s.dia+=r.d;msg("🎁 +"+r.d+" 💎")}else{const c=drC(r.c);s.coins+=c;msg("🎁 +"+f(c)+" 🪙")}
+ if(r.b)s.dr.badge=(s.dr.badge||0)+1;s.dr.last=dayKey();s.dr.day=(i+1)%7;render()}
+function renderDr(){
+ $("dayBtn").classList.toggle("dot",canDr());
+ if($("dov").classList.contains("off"))return;
+ const ok=canDr();
+ $("dinfo").textContent=ok?"Bugünün ödülü hazır! Bir gün kaçırırsan kaldığın yerden devam edersin.":"Bugünün ödülünü aldın, yarın tekrar gel! 🏅 Tamamlanan hafta: "+(s.dr.badge||0);
+ $("dgrid").innerHTML=DR.map((r,i)=>`<div class="dd${i==s.dr.day&&ok?" on":""}${i<s.dr.day?" done":""}${i==6?" big":""}"><b>Gün ${i+1}</b><br>${i<s.dr.day?"✅":drOf(i)}${r.b?" 🏅":""}</div>`).join("");
+ $("dclaim").disabled=!ok;
+}
+const openDr=()=>{$("dov").classList.remove("off");render()};
+$("dayBtn").onclick=openDr;$("mDaily").onclick=openDr;
+$("dclaim").onclick=claimDr;
+$("dclose").onclick=()=>$("dov").classList.add("off");
+let armed=false;
+$("rst").onclick=()=>{if(!armed){armed=true;$("rst").textContent="Emin misin? Tekrar dokun";setTimeout(()=>{armed=false;$("rst").textContent="Oyunu sıfırla"},3000);return}
+ try{localStorage.removeItem(K)}catch(e){}s=def();lastP="";lastQ="";armed=false;$("rst").textContent="Oyunu sıfırla";render()};
+$("mok").onclick=()=>{$("modal").style.display="none"};
+const showV=v=>{["main","how","set","about"].forEach(x=>$("v-"+x).hidden=x!=v)};
+document.querySelectorAll("#menu [data-v]").forEach(b=>b.onclick=()=>showV(b.dataset.v));
+const openMenu=()=>{$("mPlay").textContent=(s.plot||s.made>0)?"▶️ Devam et":"▶️ Oyuna başla";showV("main");$("menu").classList.remove("off")};
+$("mPlay").onclick=()=>{$("menu").classList.add("off");if(canDr())openDr()};
+$("menuBtn").onclick=openMenu;
+let a2=false;$("mReset").onclick=()=>{if(!a2){a2=true;$("mReset").textContent="Emin misin? Tekrar dokun";setTimeout(()=>{a2=false;$("mReset").textContent="Kayıtlı oyunu sil"},3000);return}
+ try{localStorage.removeItem(K)}catch(e){}s=def();lastP="";lastQ="";a2=false;$("mReset").textContent="Kayıtlı oyunu sil";render();openMenu()};
+openMenu();
+
+const el=(Date.now()-s.t)/1000;
+if(el>30)showOff(offline(el));
+function showOff(r){const m=Math.floor(r.sec/60);if(r.g>0||r.nb>0){$("mt").textContent="Sen yokken ("+Math.floor(m/60)+" sa "+m%60+" dk) "+f(r.g)+" cevher kazıldı, "+f(r.nb)+" ürün üretildi."+(r.om>1?" 🚗 Araba bonusu: +%"+Math.round(r.om*100-100)+(r.bb>0?" (+"+f(r.bb)+" ürün)":"")+".":"")+" Çevrimdışı üretim en fazla 3 saat sürer.";$("modal").style.display="flex"}}
+let last=Date.now();
+setInterval(()=>{const n=Date.now(),dt=(n-last)/1000;last=n;if(dt>3){const r=offline(dt);if(dt>30)showOff(r)}else tick(dt);render()},100);
+setInterval(save,2000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+/* ---- shop (UI only; real billing comes with the Android build) ---- */
+const SHOP=[{id:"g100",g:100,p:"~$0.99"},{id:"g550",g:550,p:"~$4.99",b:"+%10"},{id:"g1200",g:1200,p:"~$9.99",b:"+%20"},{id:"g2600",g:2600,p:"~$19.99",b:"+%30"}];
+const Billing={available:false,buy:async id=>false};
+let lastS="";
+function renderShop(){
+ if($("shov").classList.contains("off"))return;
+ const h=`<div class="mut">💎 ${f(s.dia)}</div>
+<h2 style="margin-top:14px">🆓 Ücretsiz elmas</h2>
+<div class="slot"><div class="ot"><b>🎁 Günlük ödül</b><span>haftada 50 💎</span></div><button data-sh="daily">Aç</button></div>
+<div class="slot"><div class="ot"><b>⛏️ Maden</b><span>Her maden %100 olunca 50 💎</span></div></div>
+<div class="slot"><div class="ot"><b>🎄 Etkinlik</b><span>Etkinlik ödülleri</span></div></div>
+<h2 style="margin-top:14px">💎 Elmasla ne alınır?</h2>
+<div class="slot"><div class="ot"><b>🏠 Mülkler</b><span>Premium mülkler: her biri 100 💎</span></div><button data-sh="props">Aç</button></div>`;
+ if(h!==lastS){$("shb").innerHTML=h;lastS=h}
+}
+const openShop=()=>{$("shov").classList.remove("off");render()};
+$("dia").onclick=openShop;$("mShop").onclick=openShop;
+$("shclose").onclick=()=>$("shov").classList.add("off");
+$("shb").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.sh;
+ if(k=="daily"){$("shov").classList.add("off");openDr()}
+ else if(k=="props"){$("shov").classList.add("off");$("prop").classList.remove("off");render()}
+ else if(Billing.available)Billing.buy(k);else msg("Satın alma Android uygulamasında açılacak")});
+/* ---- i18n ---- */
+let LANG="tr";
+try{LANG=localStorage.getItem("dv_lang")||((["tr","ja","ko","ar","ru","de","es","fr","pt"].indexOf((navigator.language||"").slice(0,2))>=0?(navigator.language||"").slice(0,2):"en"))}catch(e){}
+const EX={"Gönder":"Send","Al":"Claim","Aç":"Unlock","Üret":"Craft","Tamam":"OK","Açık":"On","Kapalı":"Off","Sipariş":"Order","para":"coins","maden":"mine","ocak önü":"furnace","ürün":"items","Yakında":"Coming soon"};
+const RX=[
+ [/^(Madeni|Depoyu|Taşımayı|Ocağı) Lv\.(\d+) yap/,(m,a,n)=>"Upgrade "+{"Madeni":"Mine","Depoyu":"Storage","Taşımayı":"Transport","Ocağı":"Furnace"}[a]+" to Lv."+n],
+ [/(\S+) madenini %100 yap/,"Reach 100% on the $1 mine"],
+ [/(\S+) madeni · %(\d+)/,"$1 mine · $2%"],
+ [/(\S+) madeni$/,"$1 mine"],
+ [/⬆️ (\S+) madenine geç \(\+%10 kalıcı gelir\)/,"⬆️ Move on to the $1 mine (+10% permanent income)"],
+ [/🔒 (\S+) madenini açınca satın alınabilir\./,"🔒 Unlock the $1 mine to buy these."],
+ [/^Gün (\d+)$/,"Day $1"],
+ [/(\d+) sn$/,"$1 s"]];
+const PH=[
+ ["Nasıl oynanır","How to play"],["Ayarlar","Settings"],["Gizlilik ve hakkında","Privacy & about"],
+ ["Araziyi satın al, madene dokunarak cevher kaz.","Buy the land and tap the mine to dig ore."],
+ ["İşçi tut, kendisi kazsın. Maden dolmadan kamyoncuyu tut, cevheri ocağa taşısın.","Hire workers to dig for you. Hire the trucker before the mine fills up so he carries ore to the furnace."],
+ ["Ocağı kur ve elle erit: 3 cevher 1 külçe eder.","Build the furnace and smelt by hand: 3 ore make 1 ingot."],
+ ["Sevkiyat sekmesinden siparişlere külçe gönder, para kazan.","Send ingots to orders in the Shipping tab to earn coins."],
+ ["Parayla ocağı otomatikleştir, depoyu ve hızı geliştir.","Use coins to automate the furnace and upgrade storage and speed."],
+ ["Oyunu kapatsan bile üretim 3 saate kadar sürer.","Production continues for up to 3 hours even when you close the game."],
+ ["Deepvein Tycoon tek oyunculu bir oyundur. İlerlemen ve dil tercihin yalnızca bu cihazda saklanır. Kişisel veri toplanmaz ve paylaşılmaz; reklam, analiz aracı veya çevrimiçi hesap yoktur. Tüm verini Ayarlar’dan veya uygulamayı kaldırarak silebilirsin.","Deepvein Tycoon is a single-player game. Your progress and language choice are stored only on this device. No personal data is collected or shared; there are no ads, analytics tools, or online accounts. You can delete all your data from Settings or by uninstalling the app."],["Gizlilik politikasını aç","Open privacy policy"],
+ ["Sürüm: prototip 0.2","Version: prototype 0.2"],["Daha fazla dil yakında.","More languages coming soon."],
+ ["Kayıtlı oyunu sil","Delete saved game"],["Emin misin? Tekrar dokun","Are you sure? Tap again"],["Oyunu sıfırla","Reset game"],
+ ["Hoş geldin!","Welcome!"],["▶️ Devam et","▶️ Continue"],["▶️ Oyuna başla","▶️ Start game"],
+ ["❄️ Etkinliği önizle:","❄️ Preview event:"],["← Geri","← Back"],["Günlük ödül","Daily reward"],["Ödülü al","Claim reward"],
+ ["Mülkler","Properties"],["🎄 Süs siparişine git (Sevkiyat)","🎄 Go to decoration order (Shipping)"],
+ ["MADEN","MINE"],["SEVKİYAT","SHIPPING"],["OCAK 15 🪙","FURNACE 15 🪙"],["OCAK","FURNACE"],["ARAZİ 20 🪙","LAND 20 🪙"],["Taşırım! 10 🪙","I’ll haul it! 10 🪙"],
+ ["⛏️ Maden","⛏️ Mine"],["🔥 Ocak","🔥 Furnace"],["📦 Sevkiyat","📦 Shipping"],["💍 Atölye","💍 Workshop"],
+ ["🔒 Maden arazisi","🔒 Mine land"],["Boş bir arazi. Satın alıp kazmaya başla.","An empty plot. Buy it and start digging."],
+ ["Maden arazisini satın al (20 🪙)","Buy mine land (20 🪙)"],["Maden arazisini satın al","Buy the mine land"],
+ ["Kazılan cevher:","Ore mined:"],["· Üretim:","· Output:"],["cevher/sefer","ore/trip"],["cevher/sn","ore/s"],
+ ["⛏️ Kaz (+","⛏️ Dig (+"],["👷 İşçi tut (","👷 Hire worker ("],["⛏️ Maden Lv.","⛏️ Mine Lv."],["📦 Depo Lv.","📦 Storage Lv."],["🚚 Taşıma Lv.","🚚 Transport Lv."],["🔥 Ocak Lv.","🔥 Furnace Lv."],
+ ["· işçi başı","· per worker"],
+ ["Kazılan cevheri ocağa taşımak için kamyoncu gerekir. Ocak sekmesi de bununla açılır.","You need a trucker to carry the mined ore to the furnace. This also unlocks the Furnace tab."],
+ ["🚚 Kamyoncuyu tut → 10 🪙","🚚 Hire trucker → 10 🪙"],["Kamyoncuyu tut → Ocak açılır","Hire the trucker → unlocks Furnace"],
+ ["🛒 Cevheri pazarda sat (2 cevher → 1 🪙)","🛒 Sell ore at market (2 ore → 1 🪙)"],
+ ["🔒 Yeni madenler yakında…","🔒 New mines coming soon…"],
+ ["Sonraki maden: 🔒 ??? (Maden, Depo ve Taşıma Lv.200 olunca açılır)","Next mine: 🔒 ??? (unlocks when Mine, Storage and Transport reach Lv.200)"],
+ ["Açmak için Maden sekmesinden kamyoncuyu tut.","To unlock, hire the trucker from the Mine tab."],
+ ["⛏️ Maden sekmesine git","⛏️ Go to the Mine tab"],["🔥 Ocak sekmesine git","🔥 Go to the Furnace tab"],
+ ["Cevheri ürüne çevirir.","Turns ore into products."],["Eritme ocağını kur (15 🪙)","Build the furnace (15 🪙)"],["Eritme ocağını kur","Build the furnace"],["Eritme ocağı","Furnace"],
+ ["Eritiyor…","Smelting…"],["Bekliyor. Ocak önünde","Idle. At the furnace:"],["cevher var (3 cevher = 1 ürün).","ore waiting (3 ore = 1 item)."],
+ ["🔥 Elle erit","🔥 Smelt by hand"],["🤖 Ocak işçisi çalışıyor.","🤖 Furnace worker is running."],["🤖 Ocak işçisini tut → 25 🪙","🤖 Hire furnace worker → 25 🪙"],["Ocak işçisini tut","Hire the furnace worker"],
+ ["🛒 Pazarda sat (","🛒 Sell at market ("],["Ürün başı pazar fiyatı:","Market price per item:"],["· Sevkiyat siparişleri daha çok öder","· Shipping orders pay more"],
+ ["📦 Sevkiyat siparişleri","📦 Shipping orders"],["Açmak için Ocağı Lv.5 yap (şu an Lv.","To unlock, upgrade the Furnace to Lv.5 (currently Lv."],["Açmak için Ocağı Lv.10 yap (şu an Lv.","To unlock, upgrade the Furnace to Lv.10 (currently Lv."],
+ ["Yeni sipariş bekleniyor…","Waiting for a new order…"],["Yeni süs siparişi bekleniyor…","Waiting for a new decoration order…"],
+ ["İstenen:","Requested:"],["Elinde:","In stock:"],["· Atölyede üret","· Craft it in the Workshop"],["siparişi","order"],
+ ["Buradaki ürünler satılmaz, stoğa girer. Sevkiyat siparişleri bunları ister: önce Sevkiyat’a bak, istenen ürünü burada üret.","Products here aren’t sold; they go into stock. Shipping orders request them: check Shipping first, then craft the requested item here."],
+ ["Elindeki ürün:","Items in hand:"],["· Stok:","· Stock:"],["ürün → 1","items → 1"],["· Siparişte istenen:","· Requested in orders:"],["Açmak için","Unlock for"],
+ ["Yüzük","Ring"],["Kolye","Necklace"],["Saat","Watch"],
+ ["Gelir bonusu: +%","Income bonus: +%"],["· Çevrimdışı kazanç bonusu: +%","· Offline earnings bonus: +%"],["⭐ Şöhret:","⭐ Fame:"],["mülkleri","properties"],
+ ["Gelir +%","Income +%"],["Çevrimdışı kazanç +%","Offline earnings +%"],["🔒 Etkinlikten","🔒 From event"],["❄️ Etkinlik mülkleri","❄️ Event properties"],
+ ["Taş kulübe","Stone hut"],["Taş konak (premium)","Stone manor (premium)"],["Kamyonet","Pickup truck"],["Premium pikap","Premium pickup"],
+ ["Bakır çatılı ev","Copper-roof house"],["Bakır villa (premium)","Copper villa (premium)"],["Bakır kaplı araba","Copper-plated car"],["Premium spor araba","Premium sports car"],
+ ["Kar kulübesi","Snow cabin"],["Kızaklı araba","Sled car"],["Kış Şenliği","Winter Festival"],
+ ["Bakır külçe","Copper ingot"],["Taş blok","Stone block"],["Taşıma","Transport"],["Bakır","Copper"],["Taş","Stone"],
+ ["Sevkiyat’taki 🎄 süs siparişlerini gönder, kar tanesi kazan. Ödüller kalıcıdır.","Send the 🎄 decoration orders in Shipping to earn snowflakes. Rewards are permanent."],
+ ["kar tanesi","snowflakes"],["gün kaldı","days left"],["önizleme","preview"],["elmas","diamonds"],["gelir +%","income +%"],["çevrimdışı +%","offline +%"],
+ ["🎉 Ödül kazanıldı!","🎉 Reward earned!"],["satın alındı!","purchased!"],["madeni açıldı!","mine unlocked!"],["madeni %100! +50 💎","mine at 100%! +50 💎"],
+ ["📦 Sevkiyat açıldı!","📦 Shipping unlocked!"],["💍 Atölye açıldı!","💍 Workshop unlocked!"],["🔥 Ocak sekmesi açıldı!","🔥 Furnace tab unlocked!"],["Önce buradan başla 👆","Start here first 👆"],
+ ["Bugünün ödülü hazır! Bir gün kaçırırsan kaldığın yerden devam edersin.","Today’s reward is ready! If you miss a day, you continue where you left off."],
+ ["Bugünün ödülünü aldın, yarın tekrar gel! 🏅 Tamamlanan hafta:","You’ve claimed today’s reward, come back tomorrow! 🏅 Weeks completed:"],
+ ["✅ Ödülü almak için dokun","✅ Tap to claim reward"],["Tüm görevler tamam! 🎉","All quests done! 🎉"],
+ ["İlk işçiyi tut","Hire your first worker"],["İlk ürününü üret","Make your first item"],["İlk ürününü pazarda sat","Sell your first item at the market"],
+ ["→ Sevkiyat açılır","→ unlocks Shipping"],["→ Atölye açılır","→ unlocks Workshop"],["İlk siparişi gönder","Send your first order"],
+ ["Atölyede yüzüğü aç","Unlock the ring in the Workshop"],["İlk yüzüğünü üret","Craft your first ring"],["Bir ürün siparişini gönder (Sevkiyat)","Send a product order (Shipping)"],
+ ["Sen yokken (","While you were away ("],[" sa "," h "],[" dk) "," min) "],["cevher kazıldı,","ore mined,"],["ürün üretildi.","items produced."],["🚗 Araba bonusu: +%","🚗 Car bonus: +%"],
+ ["Çevrimdışı üretim en fazla 3 saat sürer.","Offline production lasts up to 3 hours."],
+ ["Mağaza","Shop"],["Başlangıç paketi","Starter pack"],["Tek seferlik fırsat","One-time offer"],["Temel paket","Basic pack"],
+ ["Satın alma, Android uygulamasında açılacak. Fiyatlar tahminidir, mağazada yerel para biriminde görünür.","Purchases will open in the Android app. Prices are estimates; the store shows them in your local currency."],
+ ["Satın alma Android uygulamasında açılacak","Purchases will open in the Android app"],
+ ["🆓 Ücretsiz elmas","🆓 Free diamonds"],["haftada 50 💎","50 💎 per week"],["Her maden %100 olunca 50 💎","50 💎 each time a mine reaches 100%"],["Etkinlik ödülleri","Event rewards"],
+ ["💎 Elmasla ne alınır?","💎 What can you buy with diamonds?"],["Premium mülkler: her biri 100 💎","Premium properties: 100 💎 each"],["Ücretsiz kazan","Earn for free"],
+ ["Etkinlik","Event"],["Sevkiyat","Shipping"],["Atölye","Workshop"],["Ocak","Furnace"],["Maden","Mine"],["cevher","ore"],["işçi","workers"],["ürün","items"],
+ ["yüzük","ring"],["kolye","necklace"],["saat","watch"],["Kapalı","Off"],["Açık","On"],["Elmas","Diamonds"],[" sn "," s "],
+ ["Gümüş külçe","Silver ingot"],["Altın külçe","Gold ingot"],["Gümüş çatılı ev","Silver-roof house"],["Altın çatılı ev","Gold-roof house"],["Gümüş villa (premium)","Silver villa (premium)"],["Altın villa (premium)","Gold villa (premium)"],["Gümüş kaplı araba","Silver-plated car"],["Altın kaplı araba","Gold-plated car"],["Gümüş spor araba (premium)","Silver sports car (premium)"],["Altın spor araba (premium)","Gold sports car (premium)"],["Gümüş","Silver"],["Altın","Gold"]
+].sort((a,b)=>b[0].length-a[0].length);
+const L1=x=>{if(LANG=="tr"||!x)return x;const k=x.trim();if(EX[k]!==undefined)return x.replace(k,EX[k]);let r=x;
+ RX.forEach(([a,b])=>{r=r.replace(a,b)});PH.forEach(([a,b])=>{if(r.includes(a))r=r.split(a).join(b)});
+ return r.replace(/%(\d+(?:\.\d+)?)/g,"$1%")};
+
+/* ---- extra languages: ja ko ar ru de es fr pt (tr/en logic above is untouched) ---- */
+const SUPX=["ja","ko","ar","ru","de","es","fr","pt"];
+const XT={"Nasıl oynanır":["遊び方","게임 방법","طريقة اللعب","Как играть","Spielanleitung","Cómo jugar","Comment jouer","Como jogar"],"Ayarlar":["設定","설정","الإعدادات","Настройки","Einstellungen","Ajustes","Paramètres","Configurações"],"Gizlilik ve hakkında":["プライバシーと情報","개인정보 및 정보","الخصوصية وحول اللعبة","Конфиденциальность и информация","Datenschutz & Info","Privacidad y acerca de","Confidentialité et à propos","Privacidade e sobre"],"Araziyi satın al, madene dokunarak cevher kaz.":["土地を購入し、鉱山をタップして鉱石を掘ろう。","땅을 구입하고 광산을 탭해서 광석을 캐세요.","اشترِ الأرض، ثم المس المنجم لاستخراج الخام.","Купите участок и нажимайте на шахту, чтобы добывать руду.","Kaufe das Grundstück und tippe auf die Mine, um Erz abzubauen.","Compra el terreno y toca la mina para extraer mineral.","Achète le terrain et touche la mine pour extraire du minerai.","Compre o terreno e toque na mina para extrair minério."],"İşçi tut, kendisi kazsın. Maden dolmadan kamyoncuyu tut, cevheri ocağa taşısın.":["作業員を雇えば自動で掘ってくれる。鉱山が満杯になる前にトラック運転手を雇って、鉱石を炉へ運ばせよう。","일꾼을 고용하면 알아서 캡니다. 광산이 가득 차기 전에 트럭 기사를 고용해 광석을 용광로로 옮기세요.","وظّف عمالًا ليحفروا بدلًا عنك. وقبل أن يمتلئ المنجم وظّف سائق الشاحنة لينقل الخام إلى الفرن.","Наймите рабочих — они будут копать сами. Пока шахта не заполнена, наймите водителя, чтобы он возил руду к печи.","Stelle Arbeiter ein, die für dich graben. Bevor die Mine voll ist, heuere den Fahrer an, damit er das Erz zum Ofen bringt.","Contrata trabajadores para que caven por ti. Antes de que la mina se llene, contrata al camionero para que lleve el mineral al horno.","Embauche des ouvriers pour qu’ils creusent à ta place. Avant que la mine ne soit pleine, engage le camionneur pour qu’il emmène le minerai au four.","Contrate trabalhadores para cavar por você. Antes que a mina encha, contrate o caminhoneiro para levar o minério até o forno."],"Ocağı kur ve elle erit: 3 cevher 1 külçe eder.":["炉を建てて手作業で製錬しよう：鉱石3個でインゴット1個になる。","용광로를 짓고 직접 제련하세요: 광석 3개가 주괴 1개가 됩니다.","ابنِ الفرن وصهر الخام يدويًا: 3 خامات تصنع سبيكة واحدة.","Постройте печь и плавьте вручную: 3 руды дают 1 слиток.","Baue den Ofen und schmelze von Hand: 3 Erz ergeben 1 Barren.","Construye el horno y funde a mano: 3 minerales dan 1 lingote.","Construis le four et fonds à la main : 3 minerais donnent 1 lingot.","Construa o forno e funda à mão: 3 minérios dão 1 lingote."],"Sevkiyat sekmesinden siparişlere külçe gönder, para kazan.":["出荷タブで注文にインゴットを送って、コインを稼ごう。","배송 탭에서 주문에 주괴를 보내 코인을 벌어 보세요.","من تبويب الشحن أرسل السبائك إلى الطلبات واكسب العملات.","На вкладке «Доставка» отправляйте слитки по заказам и зарабатывайте монеты.","Im Tab „Versand“ schickst du Barren an Bestellungen und verdienst Münzen.","En la pestaña Envíos manda lingotes a los pedidos y gana monedas.","Dans l’onglet Expédition, envoie des lingots aux commandes pour gagner des pièces.","Na aba Remessas, envie lingotes para os pedidos e ganhe moedas."],"Parayla ocağı otomatikleştir, depoyu ve hızı geliştir.":["コインで炉を自動化し、貯蔵庫と速度を強化しよう。","코인으로 용광로를 자동화하고 창고와 속도를 업그레이드하세요.","استخدم العملات لأتمتة الفرن وترقية المخزن والسرعة.","На монеты автоматизируйте печь и улучшайте склад и скорость.","Automatisiere den Ofen mit Münzen und verbessere Lager und Tempo.","Usa las monedas para automatizar el horno y mejorar el almacén y la velocidad.","Utilise les pièces pour automatiser le four et améliorer l’entrepôt et la vitesse.","Use as moedas para automatizar o forno e melhorar o armazém e a velocidade."],"Oyunu kapatsan bile üretim 3 saate kadar sürer.":["ゲームを閉じても、生産は最大3時間続く。","게임을 꺼도 생산은 최대 3시간 동안 계속됩니다.","حتى لو أغلقت اللعبة يستمر الإنتاج حتى 3 ساعات.","Даже если закрыть игру, производство продолжается до 3 часов.","Selbst wenn du das Spiel schließt, läuft die Produktion bis zu 3 Stunden weiter.","Aunque cierres el juego, la producción continúa hasta 3 horas.","Même si tu fermes le jeu, la production continue jusqu’à 3 heures.","Mesmo que você feche o jogo, a produção continua por até 3 horas."],"Deepvein Tycoon tek oyunculu bir oyundur. İlerlemen ve dil tercihin yalnızca bu cihazda saklanır. Kişisel veri toplanmaz ve paylaşılmaz; reklam, analiz aracı veya çevrimiçi hesap yoktur. Tüm verini Ayarlar’dan veya uygulamayı kaldırarak silebilirsin.":["Deepvein Tycoonは一人用のゲームです。進行状況と言語設定はこの端末にのみ保存されます。個人データは収集・共有されず、広告・分析ツール・オンラインアカウントもありません。すべてのデータは設定画面から、またはアプリを削除することで消去できます。","Deepvein Tycoon은 싱글 플레이어 게임입니다. 진행 상황과 언어 설정은 이 기기에만 저장됩니다. 개인정보는 수집하거나 공유하지 않으며, 광고·분석 도구·온라인 계정도 없습니다. 모든 데이터는 설정에서 삭제하거나 앱을 삭제하면 지워집니다.","Deepvein Tycoon لعبة فردية. يُحفظ تقدّمك وتفضيل اللغة على هذا الجهاز فقط. لا تُجمع بيانات شخصية ولا تُشارك، ولا توجد إعلانات أو أدوات تحليل أو حسابات عبر الإنترنت. يمكنك حذف كل بياناتك من الإعدادات أو بحذف التطبيق.","Deepvein Tycoon — одиночная игра. Ваш прогресс и выбор языка хранятся только на этом устройстве. Личные данные не собираются и не передаются, рекламы, инструментов аналитики и онлайн-аккаунтов нет. Все данные можно удалить в настройках или удалив приложение.","Deepvein Tycoon ist ein Einzelspieler-Spiel. Dein Fortschritt und deine Spracheinstellung werden nur auf diesem Gerät gespeichert. Es werden keine personenbezogenen Daten erhoben oder weitergegeben; es gibt keine Werbung, keine Analyse-Tools und keine Online-Konten. Alle Daten kannst du in den Einstellungen oder durch Deinstallieren der App löschen.","Deepvein Tycoon es un juego para un solo jugador. Tu progreso y tu idioma se guardan solo en este dispositivo. No se recopilan ni se comparten datos personales; no hay anuncios, herramientas de análisis ni cuentas en línea. Puedes borrar todos tus datos desde Ajustes o desinstalando la app.","Deepvein Tycoon est un jeu solo. Ta progression et ta langue sont enregistrées uniquement sur cet appareil. Aucune donnée personnelle n’est collectée ni partagée ; il n’y a ni publicité, ni outil d’analyse, ni compte en ligne. Tu peux supprimer toutes tes données dans les Paramètres ou en désinstallant l’app.","Deepvein Tycoon é um jogo para um jogador. Seu progresso e seu idioma são salvos apenas neste dispositivo. Nenhum dado pessoal é coletado ou compartilhado; não há anúncios, ferramentas de análise nem contas online. Você pode apagar todos os seus dados em Configurações ou desinstalando o app."],"Gizlilik politikasını aç":["プライバシーポリシーを開く","개인정보 처리방침 열기","افتح سياسة الخصوصية","Открыть политику конфиденциальности","Datenschutzerklärung öffnen","Abrir política de privacidad","Ouvrir la politique de confidentialité","Abrir política de privacidade"],"Sürüm: prototip 0.2":["バージョン：プロトタイプ 0.2","버전: 프로토타입 0.2","الإصدار: نموذج أولي 0.2","Версия: прототип 0.2","Version: Prototyp 0.2","Versión: prototipo 0.2","Version : prototype 0.2","Versão: protótipo 0.2"],"Daha fazla dil yakında.":["対応言語は今後さらに追加予定です。","더 많은 언어가 곧 추가됩니다.","المزيد من اللغات قريبًا.","Скоро появятся новые языки.","Weitere Sprachen folgen bald.","Pronto habrá más idiomas.","D’autres langues arrivent bientôt.","Mais idiomas em breve."],"Kayıtlı oyunu sil":["セーブデータを削除","저장된 게임 삭제","حذف اللعبة المحفوظة","Удалить сохранение","Spielstand löschen","Borrar partida guardada","Supprimer la sauvegarde","Apagar jogo salvo"],"Emin misin? Tekrar dokun":["本当にいいですか？もう一度タップ","정말인가요? 다시 탭하세요","هل أنت متأكد؟ المس مرة أخرى","Уверены? Нажмите ещё раз","Sicher? Nochmal tippen","¿Seguro? Toca de nuevo","Sûr ? Touche encore","Tem certeza? Toque de novo"],"Oyunu sıfırla":["ゲームをリセット","게임 초기화","إعادة ضبط اللعبة","Сбросить игру","Spiel zurücksetzen","Reiniciar juego","Réinitialiser le jeu","Reiniciar jogo"],"Hoş geldin!":["ようこそ！","환영합니다!","أهلًا بك!","Добро пожаловать!","Willkommen!","¡Bienvenido!","Bienvenue !","Bem-vindo!"],"▶️ Devam et":["▶️ 続ける","▶️ 계속하기","▶️ متابعة","▶️ Продолжить","▶️ Weiter","▶️ Continuar","▶️ Continuer","▶️ Continuar"],"▶️ Oyuna başla":["▶️ ゲーム開始","▶️ 게임 시작","▶️ ابدأ اللعبة","▶️ Начать игру","▶️ Spiel starten","▶️ Empezar a jugar","▶️ Commencer","▶️ Iniciar jogo"],"❄️ Etkinliği önizle:":["❄️ イベントをプレビュー：","❄️ 이벤트 미리보기:","❄️ معاينة الحدث:","❄️ Предпросмотр события:","❄️ Event-Vorschau:","❄️ Vista previa del evento:","❄️ Aperçu de l’événement :","❄️ Prévia do evento:"],"← Geri":["← 戻る","← 뒤로","→ رجوع","← Назад","← Zurück","← Atrás","← Retour","← Voltar"],"Günlük ödül":["デイリー報酬","일일 보상","المكافأة اليومية","Ежедневная награда","Tägliche Belohnung","Recompensa diaria","Récompense quotidienne","Recompensa diária"],"Ödülü al":["報酬を受け取る","보상 받기","استلم المكافأة","Забрать награду","Belohnung abholen","Reclamar recompensa","Récupérer la récompense","Resgatar recompensa"],"Mülkler":["不動産","부동산","العقارات","Имущество","Immobilien","Propiedades","Propriétés","Propriedades"],"🎄 Süs siparişine git (Sevkiyat)":["🎄 飾りの注文へ移動 (出荷)","🎄 장식 주문으로 이동 (배송)","🎄 الانتقال إلى طلب الزينة (الشحن)","🎄 К заказу украшений (Доставка)","🎄 Zur Dekobestellung (Versand)","🎄 Ir al pedido de adornos (Envíos)","🎄 Aller à la commande de décorations (Expédition)","🎄 Ir ao pedido de enfeites (Remessas)"],"MADEN":["鉱山","광산","المنجم","ШАХТА","MINE","MINA","MINE","MINA"],"SEVKİYAT":["出荷","배송","الشحن","ДОСТАВКА","VERSAND","ENVÍOS","ENVOI","REMESSAS"],"OCAK 15 🪙":["炉 15 🪙","용광로 15 🪙","فرن 15 🪙","ПЕЧЬ 15 🪙","OFEN 15 🪙","HORNO 15 🪙","FOUR 15 🪙","FORNO 15 🪙"],"OCAK":["炉","용광로","الفرن","ПЕЧЬ","OFEN","HORNO","FOUR","FORNO"],"ARAZİ 20 🪙":["土地 20 🪙","부지 20 🪙","أرض 20 🪙","ЗЕМЛЯ 20 🪙","LAND 20 🪙","TERRENO 20 🪙","TERRAIN 20 🪙","TERRENO 20 🪙"],"Taşırım! 10 🪙":["運ぶよ！10 🪙","제가 옮길게요! 10 🪙","سأنقلها! 10 🪙","Я довезу! 10 🪙","Ich fahre! 10 🪙","¡Yo lo llevo! 10 🪙","Je livre ! 10 🪙","Eu levo! 10 🪙"],"⛏️ Maden":["⛏️ 鉱山","⛏️ 광산","⛏️ المنجم","⛏️ Шахта","⛏️ Mine","⛏️ Mina","⛏️ Mine","⛏️ Mina"],"🔥 Ocak":["🔥 炉","🔥 용광로","🔥 الفرن","🔥 Печь","🔥 Ofen","🔥 Horno","🔥 Four","🔥 Forno"],"📦 Sevkiyat":["📦 出荷","📦 배송","📦 الشحن","📦 Доставка","📦 Versand","📦 Envíos","📦 Expédition","📦 Remessas"],"💍 Atölye":["💍 工房","💍 공방","💍 الورشة","💍 Мастерская","💍 Werkstatt","💍 Taller","💍 Atelier","💍 Oficina"],"🔒 Maden arazisi":["🔒 鉱山の土地","🔒 광산 부지","🔒 أرض المنجم","🔒 Участок шахты","🔒 Minengrundstück","🔒 Terreno de la mina","🔒 Terrain de la mine","🔒 Terreno da mina"],"Boş bir arazi. Satın alıp kazmaya başla.":["空き地です。購入して掘り始めよう。","빈 땅입니다. 구입하고 채굴을 시작하세요.","أرض فارغة. اشترِها وابدأ الحفر.","Пустой участок. Купите его и начинайте копать.","Ein leeres Grundstück. Kaufe es und fang an zu graben.","Un terreno vacío. Cómpralo y empieza a cavar.","Un terrain vide. Achète-le et commence à creuser.","Um terreno vazio. Compre e comece a cavar."],"Maden arazisini satın al (20 🪙)":["鉱山の土地を購入 (20 🪙)","광산 부지 구입 (20 🪙)","اشترِ أرض المنجم (20 🪙)","Купить участок шахты (20 🪙)","Minengrundstück kaufen (20 🪙)","Comprar terreno de la mina (20 🪙)","Acheter le terrain de la mine (20 🪙)","Comprar terreno da mina (20 🪙)"],"Maden arazisini satın al":["鉱山の土地を購入する","광산 부지 구입하기","اشترِ أرض المنجم","Купить участок шахты","Minengrundstück kaufen","Comprar el terreno de la mina","Acheter le terrain de la mine","Comprar o terreno da mina"],"Kazılan cevher:":["掘った鉱石：","채굴한 광석:","الخام المستخرج:","Добыто руды:","Abgebautes Erz:","Mineral extraído:","Minerai extrait :","Minério extraído:"],"· Üretim:":["· 生産：","· 생산량:","· الإنتاج:","· Выработка:","· Produktion:","· Producción:","· Production :","· Produção:"],"cevher/sefer":["鉱石/回","광석/회","خام/رحلة","руды/рейс","Erz/Fahrt","mineral/viaje","minerai/trajet","minério/viagem"],"cevher/sn":["鉱石/秒","광석/초","خام/ث","руды/с","Erz/s","mineral/s","minerai/s","minério/s"],"⛏️ Kaz (+":["⛏️ 掘る (+","⛏️ 채굴 (+","⛏️ احفر (+","⛏️ Копать (+","⛏️ Graben (+","⛏️ Cavar (+","⛏️ Creuser (+","⛏️ Cavar (+"],"👷 İşçi tut (":["👷 作業員を雇う (","👷 일꾼 고용 (","👷 وظّف عاملًا (","👷 Нанять рабочего (","👷 Arbeiter einstellen (","👷 Contratar trabajador (","👷 Embaucher un ouvrier (","👷 Contratar trabalhador ("],"⛏️ Maden Lv.":["⛏️ 鉱山 Lv.","⛏️ 광산 Lv.","⛏️ المنجم Lv.","⛏️ Шахта Lv.","⛏️ Mine Lv.","⛏️ Mina Lv.","⛏️ Mine Lv.","⛏️ Mina Lv."],"📦 Depo Lv.":["📦 貯蔵庫 Lv.","📦 창고 Lv.","📦 المخزن Lv.","📦 Склад Lv.","📦 Lager Lv.","📦 Almacén Lv.","📦 Entrepôt Lv.","📦 Armazém Lv."],"🚚 Taşıma Lv.":["🚚 輸送 Lv.","🚚 운송 Lv.","🚚 النقل Lv.","🚚 Транспорт Lv.","🚚 Transport Lv.","🚚 Transporte Lv.","🚚 Transport Lv.","🚚 Transporte Lv."],"🔥 Ocak Lv.":["🔥 炉 Lv.","🔥 용광로 Lv.","🔥 الفرن Lv.","🔥 Печь Lv.","🔥 Ofen Lv.","🔥 Horno Lv.","🔥 Four Lv.","🔥 Forno Lv."],"· işçi başı":["· 作業員1人あたり","· 일꾼 1인당","· لكل عامل","· на рабочего","· pro Arbeiter","· por trabajador","· par ouvrier","· por trabalhador"],"Kazılan cevheri ocağa taşımak için kamyoncu gerekir. Ocak sekmesi de bununla açılır.":["掘った鉱石を炉へ運ぶにはトラック運転手が必要です。炉タブもこれで解放されます。","채굴한 광석을 용광로로 옮기려면 트럭 기사가 필요합니다. 용광로 탭도 이걸로 열립니다.","تحتاج إلى سائق شاحنة لنقل الخام المستخرج إلى الفرن. وبه يُفتح تبويب الفرن أيضًا.","Чтобы возить добытую руду к печи, нужен водитель. Это также открывает вкладку «Печь».","Für den Transport des abgebauten Erzes zum Ofen brauchst du einen Fahrer. Damit wird auch der Tab „Ofen“ freigeschaltet.","Necesitas un camionero para llevar el mineral extraído al horno. Con esto también se desbloquea la pestaña Horno.","Il faut un camionneur pour transporter le minerai extrait jusqu’au four. Cela débloque aussi l’onglet Four.","Você precisa de um caminhoneiro para levar o minério extraído até o forno. Isso também desbloqueia a aba Forno."],"🚚 Kamyoncuyu tut → 10 🪙":["🚚 トラック運転手を雇う → 10 🪙","🚚 트럭 기사 고용 → 10 🪙","🚚 وظّف سائق الشاحنة → 10 🪙","🚚 Нанять водителя → 10 🪙","🚚 Fahrer anheuern → 10 🪙","🚚 Contratar camionero → 10 🪙","🚚 Engager le camionneur → 10 🪙","🚚 Contratar caminhoneiro → 10 🪙"],"Kamyoncuyu tut → Ocak açılır":["トラック運転手を雇う → 炉が解放","트럭 기사 고용 → 용광로 해금","وظّف سائق الشاحنة → يُفتح الفرن","Нанять водителя → откроется печь","Fahrer anheuern → Ofen wird freigeschaltet","Contratar camionero → se desbloquea el horno","Engager le camionneur → débloque le four","Contratar caminhoneiro → desbloqueia o forno"],"🛒 Cevheri pazarda sat (2 cevher → 1 🪙)":["🛒 鉱石を市場で売る (鉱石2個 → 1 🪙)","🛒 광석을 시장에 판매 (광석 2개 → 1 🪙)","🛒 بِع الخام في السوق (2 خام → 1 🪙)","🛒 Продать руду на рынке (2 руды → 1 🪙)","🛒 Erz auf dem Markt verkaufen (2 Erz → 1 🪙)","🛒 Vender mineral en el mercado (2 minerales → 1 🪙)","🛒 Vendre le minerai au marché (2 minerais → 1 🪙)","🛒 Vender minério no mercado (2 minérios → 1 🪙)"],"🔒 Yeni madenler yakında…":["🔒 新しい鉱山は近日公開…","🔒 새 광산 출시 예정…","🔒 مناجم جديدة قريبًا…","🔒 Новые шахты скоро…","🔒 Neue Minen bald…","🔒 Nuevas minas próximamente…","🔒 De nouvelles mines bientôt…","🔒 Novas minas em breve…"],"Sonraki maden: 🔒 ??? (Maden, Depo ve Taşıma Lv.200 olunca açılır)":["次の鉱山: 🔒 ??? (鉱山・貯蔵庫・輸送がLv.200で解放)","다음 광산: 🔒 ??? (광산, 창고, 운송이 Lv.200이 되면 열림)","المنجم التالي: 🔒 ??? (يُفتح عندما يصل المنجم والمخزن والنقل إلى Lv.200)","Следующая шахта: 🔒 ??? (откроется, когда шахта, склад и транспорт достигнут Lv.200)","Nächste Mine: 🔒 ??? (wird freigeschaltet, wenn Mine, Lager und Transport Lv.200 erreichen)","Siguiente mina: 🔒 ??? (se desbloquea cuando Mina, Almacén y Transporte lleguen a Lv.200)","Prochaine mine : 🔒 ??? (se débloque quand Mine, Entrepôt et Transport atteignent Lv.200)","Próxima mina: 🔒 ??? (desbloqueia quando Mina, Armazém e Transporte chegam ao Lv.200)"],"Açmak için Maden sekmesinden kamyoncuyu tut.":["解放するには、鉱山タブでトラック運転手を雇ってください。","해금하려면 광산 탭에서 트럭 기사를 고용하세요.","لفتحه، وظّف سائق الشاحنة من تبويب المنجم.","Чтобы открыть, наймите водителя на вкладке «Шахта».","Zum Freischalten heuere im Tab „Mine“ den Fahrer an.","Para desbloquear, contrata al camionero en la pestaña Mina.","Pour débloquer, engage le camionneur dans l’onglet Mine.","Para desbloquear, contrate o caminhoneiro na aba Mina."],"⛏️ Maden sekmesine git":["⛏️ 鉱山タブへ","⛏️ 광산 탭으로 이동","⛏️ اذهب إلى تبويب المنجم","⛏️ Перейти на вкладку «Шахта»","⛏️ Zum Tab „Mine“","⛏️ Ir a la pestaña Mina","⛏️ Aller à l’onglet Mine","⛏️ Ir para a aba Mina"],"🔥 Ocak sekmesine git":["🔥 炉タブへ","🔥 용광로 탭으로 이동","🔥 اذهب إلى تبويب الفرن","🔥 Перейти на вкладку «Печь»","🔥 Zum Tab „Ofen“","🔥 Ir a la pestaña Horno","🔥 Aller à l’onglet Four","🔥 Ir para a aba Forno"],"Cevheri ürüne çevirir.":["鉱石を製品に変えます。","광석을 제품으로 바꿉니다.","يحوّل الخام إلى منتجات.","Превращает руду в изделия.","Verwandelt Erz in Produkte.","Convierte el mineral en productos.","Transforme le minerai en produits.","Transforma minério em produtos."],"Eritme ocağını kur (15 🪙)":["炉を建てる (15 🪙)","용광로 짓기 (15 🪙)","ابنِ الفرن (15 🪙)","Построить печь (15 🪙)","Ofen bauen (15 🪙)","Construir el horno (15 🪙)","Construire le four (15 🪙)","Construir o forno (15 🪙)"],"Eritme ocağını kur":["炉を建てる","용광로 짓기","ابنِ الفرن","Построить печь","Ofen bauen","Construir el horno","Construire le four","Construir o forno"],"Eritme ocağı":["製錬炉","제련로","فرن الصهر","Плавильная печь","Schmelzofen","Horno de fundición","Four de fusion","Forno de fundição"],"Eritiyor…":["製錬中…","제련 중…","جارٍ الصهر…","Плавится…","Schmilzt…","Fundiendo…","Fonte en cours…","Fundindo…"],"Bekliyor. Ocak önünde":["待機中。炉の前に","대기 중. 용광로 앞에","في الانتظار. أمام الفرن","Ожидание. У печи","Wartet. Am Ofen","En espera. En el horno","En attente. Au four","Aguardando. No forno"],"cevher var (3 cevher = 1 ürün).":["個の鉱石あり (鉱石3個 = 製品1個)。","개의 광석 있음 (광석 3개 = 제품 1개).","خام (3 خام = منتج واحد).","руды (3 руды = 1 изделие).","Erz vorhanden (3 Erz = 1 Produkt).","minerales (3 minerales = 1 producto).","minerais (3 minerais = 1 produit).","minérios (3 minérios = 1 produto)."],"🔥 Elle erit":["🔥 手動で製錬","🔥 직접 제련","🔥 صهر يدوي","🔥 Плавить вручную","🔥 Von Hand schmelzen","🔥 Fundir a mano","🔥 Fondre à la main","🔥 Fundir à mão"],"🤖 Ocak işçisi çalışıyor.":["🤖 炉の作業員が稼働中。","🤖 용광로 일꾼이 일하는 중입니다.","🤖 عامل الفرن يعمل.","🤖 Работник печи трудится.","🤖 Der Ofenarbeiter ist im Einsatz.","🤖 El trabajador del horno está trabajando.","🤖 L’ouvrier du four travaille.","🤖 O trabalhador do forno está trabalhando."],"🤖 Ocak işçisini tut → 25 🪙":["🤖 炉の作業員を雇う → 25 🪙","🤖 용광로 일꾼 고용 → 25 🪙","🤖 وظّف عامل الفرن → 25 🪙","🤖 Нанять работника печи → 25 🪙","🤖 Ofenarbeiter anheuern → 25 🪙","🤖 Contratar trabajador del horno → 25 🪙","🤖 Embaucher l’ouvrier du four → 25 🪙","🤖 Contratar trabalhador do forno → 25 🪙"],"Ocak işçisini tut":["炉の作業員を雇う","용광로 일꾼 고용하기","وظّف عامل الفرن","Нанять работника печи","Ofenarbeiter anheuern","Contratar al trabajador del horno","Embaucher l’ouvrier du four","Contratar o trabalhador do forno"],"🛒 Pazarda sat (":["🛒 市場で売る (","🛒 시장에 판매 (","🛒 بِع في السوق (","🛒 Продать на рынке (","🛒 Auf dem Markt verkaufen (","🛒 Vender en el mercado (","🛒 Vendre au marché (","🛒 Vender no mercado ("],"Ürün başı pazar fiyatı:":["製品1個あたりの市場価格：","제품당 시장 가격:","سعر السوق لكل منتج:","Рыночная цена за изделие:","Marktpreis pro Produkt:","Precio de mercado por producto:","Prix du marché par produit :","Preço de mercado por produto:"],"· Sevkiyat siparişleri daha çok öder":["· 出荷の注文のほうが高く支払われる","· 배송 주문이 더 많이 지급됩니다","· طلبات الشحن تدفع أكثر","· Заказы доставки платят больше","· Versandbestellungen zahlen mehr","· Los pedidos de envío pagan más","· Les commandes d’expédition paient plus","· Pedidos de remessa pagam mais"],"📦 Sevkiyat siparişleri":["📦 出荷の注文","📦 배송 주문","📦 طلبات الشحن","📦 Заказы доставки","📦 Versandbestellungen","📦 Pedidos de envío","📦 Commandes d’expédition","📦 Pedidos de remessa"],"Açmak için Ocağı Lv.5 yap (şu an Lv.":["解放するには炉をLv.5にしてください (現在 Lv.","해금하려면 용광로를 Lv.5로 올리세요 (현재 Lv.","لفتحه، ارفع الفرن إلى Lv.5 (حاليًا Lv.","Чтобы открыть, улучшите печь до Lv.5 (сейчас Lv.","Zum Freischalten den Ofen auf Lv.5 verbessern (aktuell Lv.","Para desbloquear, mejora el horno a Lv.5 (ahora Lv.","Pour débloquer, améliore le four au Lv.5 (actuellement Lv.","Para desbloquear, melhore o forno para Lv.5 (agora Lv."],"Açmak için Ocağı Lv.10 yap (şu an Lv.":["解放するには炉をLv.10にしてください (現在 Lv.","해금하려면 용광로를 Lv.10으로 올리세요 (현재 Lv.","لفتحه، ارفع الفرن إلى Lv.10 (حاليًا Lv.","Чтобы открыть, улучшите печь до Lv.10 (сейчас Lv.","Zum Freischalten den Ofen auf Lv.10 verbessern (aktuell Lv.","Para desbloquear, mejora el horno a Lv.10 (ahora Lv.","Pour débloquer, améliore le four au Lv.10 (actuellement Lv.","Para desbloquear, melhore o forno para Lv.10 (agora Lv."],"Yeni sipariş bekleniyor…":["新しい注文を待っています…","새 주문을 기다리는 중…","في انتظار طلب جديد…","Ожидание нового заказа…","Warte auf neue Bestellung…","Esperando un nuevo pedido…","En attente d’une nouvelle commande…","Aguardando um novo pedido…"],"Yeni süs siparişi bekleniyor…":["新しい飾りの注文を待っています…","새 장식 주문을 기다리는 중…","في انتظار طلب زينة جديد…","Ожидание нового заказа на украшения…","Warte auf neue Dekobestellung…","Esperando un nuevo pedido de adornos…","En attente d’une nouvelle commande de décorations…","Aguardando um novo pedido de enfeites…"],"İstenen:":["要求：","요청:","المطلوب:","Требуется:","Gewünscht:","Solicitado:","Demandé :","Solicitado:"],"Elinde:":["所持：","보유:","لديك:","У вас:","Vorrat:","Tienes:","En stock :","Você tem:"],"· Atölyede üret":["· 工房で製作","· 공방에서 제작","· اصنعه في الورشة","· Создайте в мастерской","· In der Werkstatt herstellen","· Fabrícalo en el Taller","· Fabrique-le à l’Atelier","· Fabrique na Oficina"],"siparişi":["注文","주문","طلب","заказ","Bestellung","pedido","commande","pedido"],"Buradaki ürünler satılmaz, stoğa girer. Sevkiyat siparişleri bunları ister: önce Sevkiyat’a bak, istenen ürünü burada üret.":["ここで作った製品は売れず、在庫に入ります。出荷の注文がこれらを求めます。まず出荷を確認し、求められた製品をここで作りましょう。","여기서 만든 제품은 판매되지 않고 재고에 쌓입니다. 배송 주문이 이것들을 요구합니다. 먼저 배송을 확인하고, 요청된 제품을 여기서 제작하세요.","المنتجات هنا لا تُباع بل تُخزَّن. طلبات الشحن تطلبها: تحقق أولًا من الشحن ثم اصنع هنا المنتج المطلوب.","Изделия отсюда не продаются, а попадают на склад. Их запрашивают заказы доставки: сначала загляните во вкладку «Доставка», затем создайте здесь нужное изделие.","Produkte von hier werden nicht verkauft, sondern eingelagert. Versandbestellungen verlangen sie: Sieh zuerst im Versand nach und stelle das gewünschte Produkt hier her.","Los productos de aquí no se venden, se guardan en el inventario. Los pedidos de envío los solicitan: mira primero Envíos y fabrica aquí el producto pedido.","Les produits d’ici ne se vendent pas, ils vont en stock. Les commandes d’expédition les demandent : regarde d’abord Expédition, puis fabrique ici le produit demandé.","Os produtos daqui não são vendidos, vão para o estoque. Os pedidos de remessa os solicitam: veja primeiro Remessas e fabrique aqui o produto pedido."],"Elindeki ürün:":["所持製品：","보유 제품:","منتجاتك:","Ваши изделия:","Deine Produkte:","Tus productos:","Tes produits :","Seus produtos:"],"· Stok:":["· 在庫：","· 재고:","· المخزون:","· Запас:","· Bestand:","· Stock:","· Stock :","· Estoque:"],"ürün → 1":["個の製品 → 1","제품 → 1","منتج → 1","изд. → 1","Produkte → 1","productos → 1","produits → 1","produtos → 1"],"· Siparişte istenen:":["· 注文で要求：","· 주문 요청량:","· المطلوب في الطلبات:","· Нужно для заказов:","· In Bestellungen verlangt:","· Solicitado en pedidos:","· Demandé en commande :","· Solicitado em pedidos:"],"Açmak için":["解放コスト:","해금 비용:","لفتحه:","Открыть за","Freischalten für","Desbloquear por","Débloquer pour","Desbloquear por"],"Yüzük":["指輪","반지","خاتم","Кольцо","Ring","Anillo","Bague","Anel"],"Kolye":["ネックレス","목걸이","قلادة","Ожерелье","Halskette","Collar","Collier","Colar"],"Saat":["腕時計","손목시계","ساعة","Часы","Armbanduhr","Reloj","Montre","Relógio"],"Gelir bonusu: +%":["収入ボーナス: +%","수입 보너스: +%","مكافأة الدخل: +%","Бонус к доходу: +%","Einkommensbonus: +%","Bonificación de ingresos: +%","Bonus de revenu : +%","Bônus de renda: +%"],"· Çevrimdışı kazanç bonusu: +%":["· オフライン収益ボーナス: +%","· 오프라인 수익 보너스: +%","· مكافأة الكسب دون اتصال: +%","· Бонус к офлайн-доходу: +%","· Offline-Verdienstbonus: +%","· Bonificación de ganancias sin conexión: +%","· Bonus de gains hors ligne : +%","· Bônus de ganhos offline: +%"],"⭐ Şöhret:":["⭐ 名声:","⭐ 명성:","⭐ الشهرة:","⭐ Слава:","⭐ Ruhm:","⭐ Fama:","⭐ Renommée :","⭐ Fama:"],"mülkleri":["不動産","부동산","العقارات","имущество","Immobilien","propiedades","propriétés","propriedades"],"Gelir +%":["収入 +%","수입 +%","الدخل +%","Доход +%","Einkommen +%","Ingresos +%","Revenu +%","Renda +%"],"Çevrimdışı kazanç +%":["オフライン収益 +%","오프라인 수익 +%","الكسب دون اتصال +%","Офлайн-доход +%","Offline-Verdienst +%","Ganancias sin conexión +%","Gains hors ligne +%","Ganhos offline +%"],"🔒 Etkinlikten":["🔒 イベントから","🔒 이벤트에서","🔒 من الحدث","🔒 Из события","🔒 Aus dem Event","🔒 Del evento","🔒 Via l’événement","🔒 Do evento"],"❄️ Etkinlik mülkleri":["❄️ イベント不動産","❄️ 이벤트 부동산","❄️ عقارات الحدث","❄️ Имущество события","❄️ Event-Immobilien","❄️ Propiedades del evento","❄️ Propriétés de l’événement","❄️ Propriedades do evento"],"Taş kulübe":["石の小屋","돌 오두막","كوخ حجري","Каменная хижина","Steinhütte","Cabaña de piedra","Cabane en pierre","Cabana de pedra"],"Taş konak (premium)":["石の大邸宅 (プレミアム)","돌 저택 (프리미엄)","قصر حجري (مميز)","Каменный особняк (премиум)","Steinvilla (Premium)","Mansión de piedra (premium)","Manoir de pierre (premium)","Mansão de pedra (premium)"],"Kamyonet":["小型トラック","소형 트럭","شاحنة صغيرة","Пикап","Kleintransporter","Camioneta","Camionnette","Caminhonete"],"Premium pikap":["プレミアムピックアップ","프리미엄 픽업","بيك أب مميز","Премиум-пикап","Premium-Pickup","Pickup premium","Pick-up premium","Picape premium"],"Bakır çatılı ev":["銅屋根の家","구리 지붕 집","منزل بسقف نحاسي","Дом с медной крышей","Haus mit Kupferdach","Casa con techo de cobre","Maison au toit de cuivre","Casa com telhado de cobre"],"Bakır villa (premium)":["銅の別荘 (プレミアム)","구리 빌라 (프리미엄)","فيلا نحاسية (مميزة)","Медная вилла (премиум)","Kupfervilla (Premium)","Villa de cobre (premium)","Villa de cuivre (premium)","Vila de cobre (premium)"],"Bakır kaplı araba":["銅張りの車","구리 도금 자동차","سيارة مطلية بالنحاس","Автомобиль с медным покрытием","Kupferbeschichtetes Auto","Coche cobreado","Voiture cuivrée","Carro revestido de cobre"],"Premium spor araba":["プレミアムスポーツカー","프리미엄 스포츠카","سيارة رياضية مميزة","Премиум-спорткар","Premium-Sportwagen","Deportivo premium","Voiture de sport premium","Carro esportivo premium"],"Kar kulübesi":["雪の山小屋","눈 오두막","كوخ ثلجي","Снежная хижина","Schneehütte","Cabaña de nieve","Chalet de neige","Cabana de neve"],"Kızaklı araba":["そり付きの車","썰매 자동차","سيارة بزلاجات","Автомобиль на санях","Schlittenauto","Coche trineo","Voiture à traîneau","Carro com trenó"],"Kış Şenliği":["冬祭り","겨울 축제","مهرجان الشتاء","Зимний фестиваль","Winterfest","Fiesta de Invierno","Fête d’hiver","Festival de Inverno"],"Bakır külçe":["銅インゴット","구리 주괴","سبيكة نحاس","Медный слиток","Kupferbarren","Lingote de cobre","Lingot de cuivre","Lingote de cobre"],"Taş blok":["石ブロック","돌 블록","كتلة حجر","Каменный блок","Steinblock","Bloque de piedra","Bloc de pierre","Bloco de pedra"],"Taşıma":["輸送","운송","النقل","Транспорт","Transport","Transporte","Transport","Transporte"],"Bakır":["銅","구리","نحاس","Медь","Kupfer","Cobre","Cuivre","Cobre"],"Taş":["石","돌","حجر","Камень","Stein","Piedra","Pierre","Pedra"],"Sevkiyat’taki 🎄 süs siparişlerini gönder, kar tanesi kazan. Ödüller kalıcıdır.":["出荷の🎄飾り注文を送って雪の結晶を集めよう。報酬は永久です。","배송의 🎄 장식 주문을 보내 눈송이를 모으세요. 보상은 영구적입니다.","أرسل طلبات الزينة 🎄 في الشحن لتجمع ندفات الثلج. المكافآت دائمة.","Отправляйте заказы на украшения 🎄 в «Доставке» и получайте снежинки. Награды остаются навсегда.","Schicke die 🎄-Dekobestellungen im Versand ab und sammle Schneeflocken. Belohnungen sind dauerhaft.","Envía los pedidos de adornos 🎄 en Envíos para ganar copos de nieve. Las recompensas son permanentes.","Envoie les commandes de décorations 🎄 dans Expédition pour gagner des flocons. Les récompenses sont définitives.","Envie os pedidos de enfeites 🎄 em Remessas para ganhar flocos de neve. As recompensas são permanentes."],"kar tanesi":["雪の結晶","눈송이","ندفة ثلج","снежинок","Schneeflocken","copos de nieve","flocons","flocos de neve"],"gün kaldı":["日残り","일 남음","أيام متبقية","дн. осталось","Tage übrig","días restantes","jours restants","dias restantes"],"önizleme":["プレビュー","미리보기","معاينة","предпросмотр","Vorschau","vista previa","aperçu","prévia"],"elmas":["ダイヤ","다이아","ألماس","алмазов","Diamanten","diamantes","diamants","diamantes"],"gelir +%":["収入 +%","수입 +%","الدخل +%","доход +%","Einkommen +%","ingresos +%","revenu +%","renda +%"],"çevrimdışı +%":["オフライン +%","오프라인 +%","دون اتصال +%","офлайн +%","Offline +%","sin conexión +%","hors ligne +%","offline +%"],"🎉 Ödül kazanıldı!":["🎉 報酬を獲得！","🎉 보상을 획득했습니다!","🎉 تم الحصول على المكافأة!","🎉 Награда получена!","🎉 Belohnung erhalten!","🎉 ¡Recompensa obtenida!","🎉 Récompense obtenue !","🎉 Recompensa conquistada!"],"satın alındı!":["を購入しました！","구입 완료!","تم الشراء!","куплено!","gekauft!","¡comprado!","acheté !","comprado!"],"madeni açıldı!":["鉱山が解放されました！","광산이 해금되었습니다!","تم فتح المنجم!","шахта открыта!","Mine freigeschaltet!","¡mina desbloqueada!","mine débloquée !","mina desbloqueada!"],"madeni %100! +50 💎":["鉱山 %100！+50 💎","광산 %100! +50 💎","المنجم %100! +50 💎","шахта %100! +50 💎","Mine %100! +50 💎","¡mina %100! +50 💎","mine %100 ! +50 💎","mina %100! +50 💎"],"📦 Sevkiyat açıldı!":["📦 出荷が解放されました！","📦 배송이 해금되었습니다!","📦 تم فتح الشحن!","📦 Доставка открыта!","📦 Versand freigeschaltet!","📦 ¡Envíos desbloqueados!","📦 Expédition débloquée !","📦 Remessas desbloqueadas!"],"💍 Atölye açıldı!":["💍 工房が解放されました！","💍 공방이 해금되었습니다!","💍 تم فتح الورشة!","💍 Мастерская открыта!","💍 Werkstatt freigeschaltet!","💍 ¡Taller desbloqueado!","💍 Atelier débloqué !","💍 Oficina desbloqueada!"],"🔥 Ocak sekmesi açıldı!":["🔥 炉タブが解放されました！","🔥 용광로 탭이 해금되었습니다!","🔥 تم فتح تبويب الفرن!","🔥 Вкладка «Печь» открыта!","🔥 Tab „Ofen“ freigeschaltet!","🔥 ¡Pestaña Horno desbloqueada!","🔥 Onglet Four débloqué !","🔥 Aba Forno desbloqueada!"],"Önce buradan başla 👆":["まずここから始めよう 👆","여기서 먼저 시작하세요 👆","ابدأ من هنا أولًا 👆","Начните отсюда 👆","Fang hier an 👆","Empieza por aquí 👆","Commence ici 👆","Comece por aqui 👆"],"Bugünün ödülü hazır! Bir gün kaçırırsan kaldığın yerden devam edersin.":["今日の報酬の準備ができました！1日逃しても、続きから再開できます。","오늘의 보상이 준비되었습니다! 하루를 놓쳐도 이어서 진행할 수 있습니다.","مكافأة اليوم جاهزة! إذا فاتك يوم فستكمل من حيث توقفت.","Награда на сегодня готова! Если пропустите день, продолжите с того же места.","Die heutige Belohnung ist bereit! Wenn du einen Tag verpasst, machst du dort weiter, wo du aufgehört hast.","¡La recompensa de hoy está lista! Si te saltas un día, continúas donde lo dejaste.","La récompense du jour est prête ! Si tu manques un jour, tu reprends là où tu t’es arrêté.","A recompensa de hoje está pronta! Se você perder um dia, continua de onde parou."],"Bugünün ödülünü aldın, yarın tekrar gel! 🏅 Tamamlanan hafta:":["今日の報酬は受け取り済み。また明日来てね！🏅 達成した週：","오늘의 보상을 받았습니다. 내일 다시 오세요! 🏅 완료한 주:","استلمت مكافأة اليوم، عد غدًا! 🏅 الأسابيع المكتملة:","Награда за сегодня получена, приходите завтра! 🏅 Завершено недель:","Heutige Belohnung abgeholt, komm morgen wieder! 🏅 Abgeschlossene Wochen:","¡Ya reclamaste la recompensa de hoy, vuelve mañana! 🏅 Semanas completadas:","Tu as récupéré la récompense du jour, reviens demain ! 🏅 Semaines terminées :","Você já resgatou a recompensa de hoje, volte amanhã! 🏅 Semanas concluídas:"],"✅ Ödülü almak için dokun":["✅ タップして報酬を受け取る","✅ 탭해서 보상 받기","✅ المس لاستلام المكافأة","✅ Нажмите, чтобы забрать награду","✅ Tippen, um die Belohnung abzuholen","✅ Toca para reclamar la recompensa","✅ Touche pour récupérer la récompense","✅ Toque para resgatar a recompensa"],"Tüm görevler tamam! 🎉":["すべてのクエスト完了！🎉","모든 퀘스트 완료! 🎉","اكتملت كل المهام! 🎉","Все задания выполнены! 🎉","Alle Aufgaben erledigt! 🎉","¡Todas las misiones completadas! 🎉","Toutes les quêtes sont terminées ! 🎉","Todas as missões concluídas! 🎉"],"İlk işçiyi tut":["最初の作業員を雇う","첫 일꾼 고용하기","وظّف أول عامل","Нанять первого рабочего","Ersten Arbeiter einstellen","Contratar al primer trabajador","Embaucher le premier ouvrier","Contratar o primeiro trabalhador"],"İlk ürününü üret":["最初の製品を作る","첫 제품 만들기","اصنع أول منتج","Создать первое изделие","Erstes Produkt herstellen","Fabricar tu primer producto","Fabriquer ton premier produit","Fabricar seu primeiro produto"],"İlk ürününü pazarda sat":["最初の製品を市場で売る","첫 제품을 시장에 판매하기","بِع أول منتج في السوق","Продать первое изделие на рынке","Erstes Produkt auf dem Markt verkaufen","Vender tu primer producto en el mercado","Vendre ton premier produit au marché","Vender seu primeiro produto no mercado"],"→ Sevkiyat açılır":["→ 出荷が解放","→ 배송 해금","→ يُفتح الشحن","→ откроется «Доставка»","→ Versand wird freigeschaltet","→ se desbloquean los Envíos","→ débloque l’Expédition","→ desbloqueia as Remessas"],"→ Atölye açılır":["→ 工房が解放","→ 공방 해금","→ تُفتح الورشة","→ откроется «Мастерская»","→ Werkstatt wird freigeschaltet","→ se desbloquea el Taller","→ débloque l’Atelier","→ desbloqueia a Oficina"],"İlk siparişi gönder":["最初の注文を送る","첫 주문 보내기","أرسل أول طلب","Отправить первый заказ","Erste Bestellung senden","Enviar tu primer pedido","Envoyer ta première commande","Enviar seu primeiro pedido"],"Atölyede yüzüğü aç":["工房で指輪を解放する","공방에서 반지 해금하기","افتح الخاتم في الورشة","Открыть кольцо в мастерской","Ring in der Werkstatt freischalten","Desbloquear el anillo en el Taller","Débloquer la bague à l’Atelier","Desbloquear o anel na Oficina"],"İlk yüzüğünü üret":["最初の指輪を作る","첫 반지 만들기","اصنع أول خاتم","Создать первое кольцо","Ersten Ring herstellen","Fabricar tu primer anillo","Fabriquer ta première bague","Fabricar seu primeiro anel"],"Bir ürün siparişini gönder (Sevkiyat)":["製品の注文を送る (出荷)","제품 주문 보내기 (배송)","أرسل طلب منتج (الشحن)","Отправить заказ на изделие (Доставка)","Eine Produktbestellung senden (Versand)","Enviar un pedido de producto (Envíos)","Envoyer une commande de produit (Expédition)","Enviar um pedido de produto (Remessas)"],"Sen yokken (":["不在の間 (","자리를 비운 동안 (","أثناء غيابك (","Пока вас не было (","Während du weg warst (","Mientras no estabas (","Pendant ton absence (","Enquanto você esteve fora ("]," sa ":[" 時間 "," 시간 "," س "," ч "," Std. "," h "," h "," h "]," dk) ":[" 分) "," 분) "," د) "," мин) "," Min.) "," min) "," min) "," min) "],"cevher kazıldı,":["個の鉱石を採掘、","개의 광석을 채굴했고,","خام تم استخراجه،","руды добыто,","Erz abgebaut,","minerales extraídos,","minerais extraits,","minérios extraídos,"],"ürün üretildi.":["個の製品を生産。","개의 제품을 생산했습니다.","منتج تم إنتاجه.","изделий произведено.","Produkte hergestellt.","productos producidos.","produits fabriqués.","produtos fabricados."],"🚗 Araba bonusu: +%":["🚗 車ボーナス: +%","🚗 자동차 보너스: +%","🚗 مكافأة السيارة: +%","🚗 Бонус автомобиля: +%","🚗 Auto-Bonus: +%","🚗 Bonificación del coche: +%","🚗 Bonus voiture : +%","🚗 Bônus do carro: +%"],"Çevrimdışı üretim en fazla 3 saat sürer.":["オフライン生産は最大3時間続きます。","오프라인 생산은 최대 3시간 지속됩니다.","يستمر الإنتاج دون اتصال حتى 3 ساعات كحد أقصى.","Офлайн-производство длится не более 3 часов.","Die Offline-Produktion dauert höchstens 3 Stunden.","La producción sin conexión dura como máximo 3 horas.","La production hors ligne dure 3 heures au maximum.","A produção offline dura no máximo 3 horas."],"Mağaza":["ショップ","상점","المتجر","Магазин","Shop","Tienda","Boutique","Loja"],"Başlangıç paketi":["スターターパック","스타터 팩","حزمة البداية","Стартовый набор","Starterpaket","Paquete inicial","Pack de départ","Pacote inicial"],"Tek seferlik fırsat":["1回限りのオファー","1회 한정 혜택","عرض لمرة واحدة","Разовое предложение","Einmaliges Angebot","Oferta única","Offre unique","Oferta única"],"Temel paket":["基本パック","기본 팩","الحزمة الأساسية","Базовый набор","Basispaket","Paquete básico","Pack de base","Pacote básico"],"Satın alma, Android uygulamasında açılacak. Fiyatlar tahminidir, mağazada yerel para biriminde görünür.":["購入はAndroidアプリで利用可能になります。価格は目安で、ストアでは現地通貨で表示されます。","구매는 Android 앱에서 열릴 예정입니다. 가격은 예상치이며 스토어에는 현지 통화로 표시됩니다.","سيتوفر الشراء في تطبيق Android. الأسعار تقريبية وتظهر في المتجر بعملتك المحلية.","Покупки появятся в приложении для Android. Цены приблизительные, в магазине они показываются в местной валюте.","Käufe werden in der Android-App verfügbar sein. Die Preise sind Schätzungen; im Store werden sie in deiner Landeswährung angezeigt.","Las compras se habilitarán en la app de Android. Los precios son estimados; la tienda los muestra en tu moneda local.","Les achats seront disponibles dans l’app Android. Les prix sont indicatifs ; la boutique les affiche dans ta devise locale.","As compras serão abertas no app Android. Os preços são estimativas; a loja os mostra na sua moeda local."],"Satın alma Android uygulamasında açılacak":["購入はAndroidアプリで利用可能になります","구매는 Android 앱에서 열릴 예정입니다","سيتوفر الشراء في تطبيق Android","Покупки появятся в приложении для Android","Käufe werden in der Android-App verfügbar sein","Las compras se habilitarán en la app de Android","Les achats seront disponibles dans l’app Android","As compras serão abertas no app Android"],"🆓 Ücretsiz elmas":["🆓 無料ダイヤ","🆓 무료 다이아","🆓 ألماس مجاني","🆓 Бесплатные алмазы","🆓 Gratis-Diamanten","🆓 Diamantes gratis","🆓 Diamants gratuits","🆓 Diamantes grátis"],"haftada 50 💎":["週50 💎","주당 50 💎","50 💎 أسبوعيًا","50 💎 в неделю","50 💎 pro Woche","50 💎 por semana","50 💎 par semaine","50 💎 por semana"],"Her maden %100 olunca 50 💎":["鉱山が%100になるたびに 50 💎","광산이 %100이 될 때마다 50 💎","50 💎 عند وصول كل منجم إلى %100","50 💎 за каждую шахту на %100","50 💎, sobald eine Mine %100 erreicht","50 💎 cada vez que una mina llega al %100","50 💎 chaque fois qu’une mine atteint %100","50 💎 sempre que uma mina chega a %100"],"Etkinlik ödülleri":["イベント報酬","이벤트 보상","مكافآت الحدث","Награды события","Event-Belohnungen","Recompensas del evento","Récompenses de l’événement","Recompensas do evento"],"💎 Elmasla ne alınır?":["💎 ダイヤで何が買える？","💎 다이아로 무엇을 살 수 있나요?","💎 ماذا يمكن شراؤه بالألماس؟","💎 Что можно купить за алмазы?","💎 Was kann man mit Diamanten kaufen?","💎 ¿Qué se compra con diamantes?","💎 Que peut-on acheter avec des diamants ?","💎 O que dá para comprar com diamantes?"],"Premium mülkler: her biri 100 💎":["プレミアム不動産：各100 💎","프리미엄 부동산: 각 100 💎","عقارات مميزة: 100 💎 لكل منها","Премиум-имущество: по 100 💎","Premium-Immobilien: je 100 💎","Propiedades premium: 100 💎 cada una","Propriétés premium : 100 💎 chacune","Propriedades premium: 100 💎 cada"],"Ücretsiz kazan":["無料で入手","무료로 획득","اكسب مجانًا","Получить бесплатно","Gratis verdienen","Gana gratis","Gagne gratuitement","Ganhe grátis"],"Etkinlik":["イベント","이벤트","الحدث","Событие","Event","Evento","Événement","Evento"],"Sevkiyat":["出荷","배송","الشحن","Доставка","Versand","Envíos","Expédition","Remessas"],"Atölye":["工房","공방","الورشة","Мастерская","Werkstatt","Taller","Atelier","Oficina"],"Ocak":["炉","용광로","الفرن","Печь","Ofen","Horno","Four","Forno"],"Maden":["鉱山","광산","المنجم","Шахта","Mine","Mina","Mine","Mina"],"cevher":["鉱石","광석","خام","руда","Erz","mineral","minerai","minério"],"işçi":["作業員","일꾼","عمال","рабочих","Arbeiter","trabajadores","ouvriers","trabalhadores"],"ürün":["製品","제품","منتجات","изделий","Produkte","productos","produits","produtos"],"yüzük":["指輪","반지","خاتم","кольцо","Ring","anillo","bague","anel"],"kolye":["ネックレス","목걸이","قلادة","ожерелье","Halskette","collar","collier","colar"],"saat":["腕時計","손목시계","ساعة","часы","Armbanduhr","reloj","montre","relógio"],"Açık":["オン","켜짐","مفعّل","Вкл","An","Activado","Activé","Ligado"],"Kapalı":["オフ","꺼짐","معطّل","Выкл","Aus","Desactivado","Désactivé","Desligado"],"Elmas":["ダイヤ","다이아","ألماس","Алмазы","Diamanten","Diamantes","Diamants","Diamantes"]," sn ":[" 秒 "," 초 "," ث "," с "," s "," s "," s "," s "],"Gümüş":["銀","은","فضة","Серебро","Silber","Plata","Argent","Prata"],"Altın":["金","금","ذهب","Золото","Gold","Oro","Or","Ouro"],"Gümüş külçe":["銀インゴット","은 주괴","سبيكة فضة","Серебряный слиток","Silberbarren","Lingote de plata","Lingot d’argent","Lingote de prata"],"Altın külçe":["金インゴット","금 주괴","سبيكة ذهب","Золотой слиток","Goldbarren","Lingote de oro","Lingot d’or","Lingote de ouro"],"Gümüş çatılı ev":["銀屋根の家","은 지붕 집","منزل بسقف فضي","Дом с серебряной крышей","Haus mit Silberdach","Casa con techo de plata","Maison au toit d’argent","Casa com telhado de prata"],"Altın çatılı ev":["金屋根の家","금 지붕 집","منزل بسقف ذهبي","Дом с золотой крышей","Haus mit Golddach","Casa con techo de oro","Maison au toit d’or","Casa com telhado de ouro"],"Gümüş villa (premium)":["銀の別荘 (プレミアム)","은 빌라 (프리미엄)","فيلا فضية (مميزة)","Серебряная вилла (премиум)","Silbervilla (Premium)","Villa de plata (premium)","Villa d’argent (premium)","Vila de prata (premium)"],"Altın villa (premium)":["金の別荘 (プレミアム)","금 빌라 (프리미엄)","فيلا ذهبية (مميزة)","Золотая вилла (премиум)","Goldvilla (Premium)","Villa de oro (premium)","Villa d’or (premium)","Vila de ouro (premium)"],"Gümüş kaplı araba":["銀張りの車","은도금 자동차","سيارة مطلية بالفضة","Автомобиль с серебряным покрытием","Silberbeschichtetes Auto","Coche plateado","Voiture argentée","Carro revestido de prata"],"Altın kaplı araba":["金張りの車","금도금 자동차","سيارة مطلية بالذهب","Автомобиль с золотым покрытием","Vergoldetes Auto","Coche dorado","Voiture dorée","Carro revestido de ouro"],"Gümüş spor araba (premium)":["銀のスポーツカー (プレミアム)","은 스포츠카 (프리미엄)","سيارة رياضية فضية (مميزة)","Серебряный спорткар (премиум)","Silber-Sportwagen (Premium)","Deportivo de plata (premium)","Voiture de sport argentée (premium)","Carro esportivo de prata (premium)"],"Altın spor araba (premium)":["金のスポーツカー (プレミアム)","금 스포츠카 (프리미엄)","سيارة رياضية ذهبية (مميزة)","Золотой спорткар (премиум)","Gold-Sportwagen (Premium)","Deportivo de oro (premium)","Voiture de sport dorée (premium)","Carro esportivo de ouro (premium)"],"Premium":["プレミアム","프리미엄","مميز","Премиум","Premium","Premium","Premium","Premium"]};
+const XEX={"Gönder":["送る","보내기","إرسال","Отправить","Senden","Enviar","Envoyer","Enviar"],"Al":["受取","받기","استلام","Забрать","Abholen","Reclamar","Récupérer","Resgatar"],"Aç":["開く","열기","فتح","Открыть","Öffnen","Abrir","Ouvrir","Abrir"],"Üret":["作る","제작","اصنع","Создать","Herstellen","Fabricar","Fabriquer","Fabricar"],"Tamam":["OK","확인","حسنًا","ОК","OK","OK","OK","OK"],"Sipariş":["注文","주문","طلب","Заказ","Bestellung","Pedido","Commande","Pedido"],"para":["コイン","코인","عملات","монеты","Münzen","monedas","pièces","moedas"],"maden":["鉱山","광산","المنجم","шахта","Mine","mina","mine","mina"],"ocak önü":["炉の前","용광로 앞","أمام الفرن","у печи","am Ofen","en el horno","au four","no forno"],"ürün":["製品","제품","منتجات","изделия","Artikel","artículos","articles","itens"],"Yakında":["近日公開","출시 예정","قريبًا","Скоро","Bald","Próximamente","Bientôt","Em breve"]};
+const XR={"ja":{"S":["石","銅","銀","金"],"UN":["鉱山","貯蔵庫","輸送","炉"],"up":"{X}をLv.{n}にする","M":"{S}の鉱山","reach":"{S}の鉱山を100%にする","nxt":"⬆️ {S}の鉱山へ進む (永続収入 +10%)","unl":"🔒 {S}の鉱山を解放すると購入できます。","t100":"🎉 {S}の鉱山 100%！+50 💎","tun":"🎉 {S}の鉱山が解放されました！","props":"{S}の不動産","E":"冬祭り","evo":"{E}の注文","bought":"🎉 {1}を購入しました！","day":"{n}日目","sec":"{n} 秒"},"ko":{"S":["돌","구리","은","금"],"UN":["광산","창고","운송","용광로"],"up":"{X} Lv.{n} 달성","M":"{S} 광산","reach":"{S} 광산 100% 달성","nxt":"⬆️ {S} 광산으로 이동 (영구 수입 +10%)","unl":"🔒 {S} 광산을 해금하면 구입할 수 있습니다.","t100":"🎉 {S} 광산 100%! +50 💎","tun":"🎉 {S} 광산이 해금되었습니다!","props":"{S} 부동산","E":"겨울 축제","evo":"{E} 주문","bought":"🎉 {1} 구입 완료!","day":"{n}일차","sec":"{n}초"},"ar":{"S":["الحجر","النحاس","الفضة","الذهب"],"UN":["المنجم","المخزن","النقل","الفرن"],"up":"رفع {X} إلى Lv.{n}","M":"منجم {S}","reach":"الوصول بمنجم {S} إلى 100%","nxt":"⬆️ الانتقال إلى منجم {S} (دخل دائم +10%)","unl":"🔒 افتح منجم {S} لتتمكن من شرائها.","t100":"🎉 منجم {S} بلغ 100%! +50 💎","tun":"🎉 تم فتح منجم {S}!","props":"عقارات {S}","E":"مهرجان الشتاء","evo":"طلب {E}","bought":"🎉 تم شراء {1}!","day":"اليوم {n}","sec":"{n} ث"},"ru":{"S":["Камень","Медь","Серебро","Золото"],"UN":["шахту","склад","транспорт","печь"],"up":"Улучшить {X} до Lv.{n}","M":"Шахта «{S}»","reach":"Шахта «{S}»: достичь 100%","nxt":"⬆️ Перейти к шахте «{S}» (+10% постоянного дохода)","unl":"🔒 Откройте шахту «{S}», чтобы купить это.","t100":"🎉 Шахта «{S}»: 100%! +50 💎","tun":"🎉 Шахта «{S}» открыта!","props":"Имущество шахты «{S}»","E":"Зимний фестиваль","evo":"Заказ «{E}»","bought":"🎉 Куплено: {1}!","day":"День {n}","sec":"{n} с"},"de":{"S":["Stein","Kupfer","Silber","Gold"],"UN":["Mine","Lager","Transport","Ofen"],"up":"{X} auf Lv.{n} verbessern","M":"{S}-Mine","reach":"{S}-Mine auf 100% bringen","nxt":"⬆️ Weiter zur {S}-Mine (+10% dauerhaftes Einkommen)","unl":"🔒 Schalte die {S}-Mine frei, um diese zu kaufen.","t100":"🎉 {S}-Mine bei 100%! +50 💎","tun":"🎉 {S}-Mine freigeschaltet!","props":"{S}-Immobilien","E":"Winterfest","evo":"{E}-Bestellung","bought":"🎉 {1} gekauft!","day":"Tag {n}","sec":"{n} s"},"es":{"S":["piedra","cobre","plata","oro"],"UN":["la mina","el almacén","el transporte","el horno"],"up":"Mejorar {X} a Lv.{n}","M":"Mina de {S}","reach":"Llevar la mina de {S} al 100%","nxt":"⬆️ Pasar a la mina de {S} (+10% de ingresos permanentes)","unl":"🔒 Desbloquea la mina de {S} para comprarlas.","t100":"🎉 ¡Mina de {S} al 100%! +50 💎","tun":"🎉 ¡Mina de {S} desbloqueada!","props":"Propiedades de {S}","E":"Fiesta de Invierno","evo":"Pedido de {E}","bought":"🎉 ¡Compra realizada: {1}!","day":"Día {n}","sec":"{n} s"},"fr":{"S":["pierre","cuivre","argent","or"],"UN":["la mine","l’entrepôt","le transport","le four"],"up":"Améliorer {X} au Lv.{n}","M":"Mine de {S}","reach":"Amener la mine de {S} à 100%","nxt":"⬆️ Passer à la mine de {S} (+10% de revenu permanent)","unl":"🔒 Débloque la mine de {S} pour les acheter.","t100":"🎉 Mine de {S} à 100% ! +50 💎","tun":"🎉 Mine de {S} débloquée !","props":"Propriétés de {S}","E":"Fête d’hiver","evo":"Commande : {E}","bought":"🎉 Achat effectué : {1} !","day":"Jour {n}","sec":"{n} s"},"pt":{"S":["pedra","cobre","prata","ouro"],"UN":["a mina","o armazém","o transporte","o forno"],"up":"Melhorar {X} para Lv.{n}","M":"Mina de {S}","reach":"Levar a mina de {S} a 100%","nxt":"⬆️ Avançar para a mina de {S} (+10% de renda permanente)","unl":"🔒 Desbloqueie a mina de {S} para comprá-las.","t100":"🎉 Mina de {S} em 100%! +50 💎","tun":"🎉 Mina de {S} desbloqueada!","props":"Propriedades de {S}","E":"Festival de Inverno","evo":"Pedido: {E}","bought":"🎉 Compra feita: {1}!","day":"Dia {n}","sec":"{n} s"}};
+const PHX={},RXX={};
+const phX=l=>{if(PHX[l])return PHX[l];const i=SUPX.indexOf(l),a=[],seen={};
+ PH.forEach(([k,en])=>{seen[k]=1;const t=XT[k];a.push([k,t&&t[i]?t[i]:en])});
+ Object.keys(XT).forEach(k=>{if(!seen[k])a.push([k,XT[k][i]])});
+ return PHX[l]=a.sort((a,b)=>b[0].length-a[0].length)};
+const rxX=l=>{if(RXX[l])return RXX[l];const T=XR[l],S=n=>{const q=["Taş","Bakır","Gümüş","Altın"].indexOf(n);return q>=0?T.S[q]:n},
+ f=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?o[k]:m),UK=["Madeni","Depoyu","Taşımayı","Ocağı"];
+ return RXX[l]=[
+ [/^(Madeni|Depoyu|Taşımayı|Ocağı) Lv\.(\d+) yap/,(m,a,n)=>f(T.up,{X:T.UN[UK.indexOf(a)],n:n})],
+ [/(\S+) madenini %100 yap/,(m,a)=>f(T.reach,{S:S(a)})],
+ [/(\S+) madeni · %(\d+)/,(m,a,p)=>f(T.M,{S:S(a)})+" · "+p+"%"],
+ [/⬆️ (\S+) madenine geç \(\+%10 kalıcı gelir\)/,(m,a)=>f(T.nxt,{S:S(a)})],
+ [/🔒 (\S+) madenini açınca satın alınabilir\./,(m,a)=>f(T.unl,{S:S(a)})],
+ [/🎉 (\S+) madeni %100! \+50 💎/,(m,a)=>f(T.t100,{S:S(a)})],
+ [/🎉 (\S+) madeni açıldı!/,(m,a)=>f(T.tun,{S:S(a)})],
+ [/(\S+) madeni$/,(m,a)=>f(T.M,{S:S(a)})],
+ [/(\S+) mülkleri/,(m,a)=>a=="Etkinlik"?m:f(T.props,{S:S(a)})],
+ [/Kış Şenliği siparişi/,()=>f(T.evo,{E:T.E})],
+ [/^🎉 (.+) satın alındı!$/,(m,a)=>f(T.bought,{1:a})],
+ [/^Gün (\d+)$/,(m,n)=>f(T.day,{n:n})],
+ [/(\d+) sn$/,(m,n)=>f(T.sec,{n:n})]]};
+const Lx=x=>{if(!x)return x;const l=LANG,i=SUPX.indexOf(l),k=x.trim(),e=XEX[k];
+ if(e&&e[i])return x.replace(k,()=>e[i]);
+ let r=x;rxX(l).forEach(([a,f])=>{r=r.replace(a,f)});
+ phX(l).forEach(([a,b])=>{if(r.includes(a))r=r.split(a).join(b)});
+ return r.replace(/%(\d+(?:\.\d+)?)/g,"$1%")};
+const L=x=>SUPX.indexOf(LANG)>=0?Lx(x):L1(x);
+const trNode=n=>{const v=n.nodeValue;if(n.__t!==undefined&&n.__t===v)return;n.__s=v;const t=L(v);n.__t=t;if(t!==v)n.nodeValue=t};
+const walkT=(r,f)=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;f(n)}};
+new MutationObserver(ms=>{if(LANG=="tr")return;ms.forEach(m=>{if(m.type=="characterData")trNode(m.target);else m.addedNodes.forEach(n=>{if(n.nodeType==3)trNode(n);else if(n.nodeType==1)walkT(n,trNode)})})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+function setLang(l){LANG=l;try{localStorage.setItem("dv_lang",l)}catch(e){}
+ walkT(document.body,n=>{const src=(n.__s!==undefined&&n.__t===n.nodeValue)?n.__s:n.nodeValue;n.__s=src;n.__t=L(src);n.nodeValue=n.__t});
+ lastP="";lastQ="";lastR="";lastE="";lastS="";
+ $("lTr").classList.toggle("on",l=="tr");$("lEn").classList.toggle("on",l=="en");document.documentElement.lang=l;document.documentElement.dir=l=="ar"?"rtl":"ltr";document.querySelectorAll("#langs [data-l]").forEach(b=>b.classList.toggle("on",b.dataset.l==l));render()}
+$("lTr").onclick=()=>setLang("tr");$("lEn").onclick=()=>setLang("en");document.querySelectorAll("#langs [data-l]").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+if(LANG!="tr")setLang(LANG);else{$("lTr").classList.add("on")}
+
+/* Play Console'a girdiğin gizlilik politikası adresini buraya da yaz (örn. "https://kullanici.github.io/deepvein/privacy.html"): */
+const PRIVACY_URL="";
+if(PRIVACY_URL){$("ppBtn").hidden=false;$("ppBtn").onclick=()=>window.open(PRIVACY_URL,"_blank")}
+render();
+</script></body></html>
